@@ -1,5 +1,5 @@
 #!/bin/bash
-# Example: adapter fine-tune on one 8-GPU node. UNVERIFIED: --cluster slurm and 8 ranks have not been run (Core ran on 2 and 3 GPUs with torchrun; Flex multi-GPU is unverified).
+# Example: adapter fine-tune on one 8-GPU node. UNVERIFIED: --cluster slurm and 8 ranks have not been run (Core ran on 2 and 3 GPUs with torchrun; Flex ran once on 2 GPUs with torchrun).
 # Generate and inspect the launcher instead of editing this file by hand:
 #   itf train --regime adapter_linear --preset quickstart_24gb --cluster slurm \
 #       --model /models/indic_transcribe_rt.nemo --launch \

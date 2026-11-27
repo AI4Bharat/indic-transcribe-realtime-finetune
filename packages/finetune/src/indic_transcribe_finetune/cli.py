@@ -13,7 +13,7 @@ from indic_transcribe_contracts.hub import ModelFetchError
 
 from .errors import ItfError
 
-#: Single-model repositories set this to "core", "flex" or "realtime" (written by the generator); it becomes the default of every
+#: Single-model repositories set this to their model family (written by the generator); it becomes the default of every
 #: `--base` / `--family` / `--model` option. In the repository it is None and those options are required.
 DEFAULT_FAMILY = "realtime"
 FAMILIES = ["core", "flex", "realtime"]
@@ -21,6 +21,10 @@ FAMILIES = ["core", "flex", "realtime"]
 
 _MODEL_HELP = ("path to a .nemo, `core` / `flex`, or `hf:bodhan-ai/indic-transcribe-core|flex` (downloaded + sha256-verified); "
                "for the realtime model pass a local .nemo path (its Hub repository is not public yet)")
+
+
+_EVAL_FAMILY_HELP = ("default: read from the .nemo. Refuses manifest languages / modes this model family does not have "
+                     "(e.g. itn rows for core)")
 
 
 def _model_opt(p, what, flag="--model", dest="model"):
@@ -48,6 +52,7 @@ def _family_of(model_path, given=None):
         return given or DEFAULT_FAMILY
     from .realtime.identity import nemo_is_realtime
     return "realtime" if nemo_is_realtime(model_path) else None
+    return None
 
 
 def cmd_fetch_model(a):
@@ -200,8 +205,7 @@ def cmd_doctor(a):
             print(f"error: the RNNT training loss did not run: {chk['error']}\n{chk['fix']}", file=sys.stderr)
             return 0 if chk.get("skipped") else 1
         return 0
-    else:
-        r = plugin.apply(allow_untested=a.allow_untested)
+    r = plugin.apply(allow_untested=a.allow_untested)
     print(json.dumps({"status": r.status, "capabilities": r.flags()}, indent=2))
     return 0
 
@@ -361,6 +365,7 @@ def cmd_certify(a):
     if bad:
         raise ConfigError(f"not a language of the {a.family} model: {bad}; known: {' '.join(contracts.languages(a.family))}")
     gate_files = list(a.gate_file)
+    res = None
     if a.family == "realtime":
         from .realtime.certify import certify as certify_realtime
         from .realtime.equality import bind_proof, is_equality_proof
@@ -376,7 +381,7 @@ def cmd_certify(a):
                                regime=st.get("regime") if a.run_dir else None,
                                isolation=(st.get("realtime") or {}).get("isolation") if a.run_dir else None,
                                base_long=base_long, ft_long=ft_long)
-    else:
+    if res is None:
         expected = [(l, m) for l in a.retained_lang for m in contracts.model_modes(a.family)] or None
         res = certify(base, ft, safety_metrics(base), safety_metrics(ft), cfg, family=a.family,
                       flex_modes_unverified=flex_unverified, expected_cells=expected)
@@ -471,11 +476,12 @@ def cmd_parity(a):
     from .export.parity import parity_report
     a.source = _resolve(a.source)
     spec = json.loads(Path(a.adapter_spec).read_text()) if a.adapter_spec else None
+    rep = None
     if a.family == "realtime":
         from .realtime.parity import parity_report as parity_realtime
         rep = parity_realtime(a.source, a.exported, a.kind, a.fixtures, a.precision, source_weights=a.source_weights,
                               adapter_spec=spec, lookaheads=a.lookahead or None, base_null=not a.no_base_null)
-    else:
+    if rep is None:
         rep = parity_report(a.source, a.exported, a.kind, a.family, a.fixtures, a.precision,
                             source_weights=a.source_weights, adapter_spec=spec, base_null=not a.no_base_null)
     print(json.dumps(rep, indent=2))
@@ -584,9 +590,7 @@ def main(argv=None) -> int:
     p.add_argument("--limit", type=int, default=None)
     p.add_argument("--ruler-status", default="unspecified", help="e.g. 'TEST split, nothing selected on it'")
     p.add_argument("--allow-untested", action="store_true")
-    p.add_argument("--family", choices=FAMILIES, default=DEFAULT_FAMILY,
-                   help="default: read from the .nemo. Refuses manifest languages / modes this model family does not have "
-                        "(e.g. itn rows for core)")
+    p.add_argument("--family", choices=FAMILIES, default=DEFAULT_FAMILY, help=_EVAL_FAMILY_HELP)
     p.add_argument("--lookahead", type=int, action="append", default=[], metavar="K",
                    help="realtime: right context in 80 ms frames, one of 47 23 15 7 3 1 0 (repeatable; default 47, 7 and 0)")
     p.add_argument("--all-lookaheads", action="store_true", help="realtime: evaluate all 7 lookaheads")

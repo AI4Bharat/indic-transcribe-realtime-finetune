@@ -184,10 +184,21 @@ def test_optim_eps_is_wired(make_cfg):
     assert compute_model_overrides(make_cfg(sets=["optim.eps=1e-6"]))["optim"]["eps"] == 1e-6
 
 
-@pytest.mark.parametrize("steps,expect", [(150, 15), (5, 1), (100000, 500)])
-def test_val_check_interval_derived_from_max_steps(make_cfg, steps, expect):
+@pytest.mark.parametrize("steps,expect_steps", [(150, 15), (5, 1), (100000, 250)])
+def test_val_check_interval_derived_from_max_steps(make_cfg, steps, expect_steps):
     cfg = make_cfg(sets=[f"train.max_steps={steps}"])
-    assert cfg.train.val_check_interval == expect          # min(recipe cadence, max(1, max_steps // 10)); recipe cadence is 500 here
+    # cadence in OPTIMIZER steps: min(recipe cadence, max(1, max_steps // 10)), recipe cadence is 250 here; Lightning counts
+    # an integer interval in batches, so it is multiplied by accum_grad_batches
+    assert cfg.train.val_check_interval == expect_steps * cfg.preset.accum_grad_batches
+
+
+@pytest.mark.parametrize("preset", ["quickstart_24gb", "quickstart_48gb", "quickstart_80gb"])
+def test_validation_count_does_not_depend_on_accumulation(make_cfg, preset):
+    """A 1,000-step adapter run on the 24 GB preset (4 micro-batches per step) validated every 25 steps, 40 times instead of
+    10, and took about 4x longer: the step cadence was handed to Lightning as batches."""
+    cfg = make_cfg(regime="adapter_linear", preset=preset, sets=["train.max_steps=1000"])
+    assert cfg.train.val_check_interval == 100 * cfg.preset.accum_grad_batches     # every 100 optimizer steps, 10 passes
+    assert 1000 // (cfg.train.val_check_interval // cfg.preset.accum_grad_batches) == 10
 
 
 def test_val_check_interval_explicit_wins(make_cfg):

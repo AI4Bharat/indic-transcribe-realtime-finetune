@@ -18,7 +18,7 @@ three-letter ISO 639-3 codes for the rest (`brx doi kok mai mni sat bho bhb hne 
 `mode` column (`native`, `itn`, `romanized`). Other spellings (`"yes"`, `"1"`, `"<|itn|>"`) are refused, because reading them as false
 would decode and score an ITN row as native. `itn` and `romanized` both true is invalid.
 
-**`--family <core|flex>`** refuses languages and modes the model lacks (for example an `itn` row for Core). In a single-model
+**`--family <core|flex>`** refuses languages and modes the model lacks (for example an `itn` row given to the Core model). In a single-model
 repository the default is that repository's model.
 
 **Audio paths.** An absolute `audio_filepath` is used as is; a relative one is resolved against the directory of the manifest that

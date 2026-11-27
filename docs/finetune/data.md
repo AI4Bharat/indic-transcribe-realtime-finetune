@@ -41,6 +41,9 @@ family, and bound to the model's tokenizer hash and prompt-schema hash. Every so
   hash) and the `cuts` files of a SHAR family (no stale `cuts.*` / `recording.*` files may be present). The tar contents themselves are
   covered by `itdb verify-attestation`, not re-hashed at every training start. The emitted relative `input_cfg.<fmt>.yaml` is also checked against the hash recorded in
   `pack_index.json` when present, so editing its weights after QA is refused (use a copy under another name for a deliberate change). Other `input_cfg` files, such as the `.abs.yaml` copy or a hand-written mix, are not hash-checked: every path in them is bound as above, their sampling weights are yours.
+* **An attestation from an older builder has no `pack_index_sha256`** and cannot bind a packed source: the gate then reports that once
+  and the run is UNVERIFIED (or refused when the gate is required). Re-run the data builder's back half (`itdb backhalf`) on the same
+  run directory to issue a current attestation.
 * **What the gate does not re-hash.** Audio bytes: the tar members of a NeMo-tar family, the `recording` tars of a SHAR family and the
   audio files a flat manifest names are not hashed at training start (that would read the whole corpus every time). Run
   `itdb verify-attestation <backhalf>/gate_attestation.json <backhalf>/packed` (it re-hashes every packed file) before a run when the

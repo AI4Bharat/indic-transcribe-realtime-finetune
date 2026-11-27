@@ -127,10 +127,10 @@ independent of when/where it was killed.
 
 ## Mode / language notes consumed downstream
 
-* Sindhi (`sd`): see `docs/known_limitations.md`. `sd` rows are Devanagari (`script = Deva`); Arabic-script `sd` is
+* Sindhi (`sd`): see `docs/data/known_limitations.md`. `sd` rows are Devanagari (`script = Deva`); Arabic-script `sd` is
   quarantined (`quarantine.parquet`, reason `script_purity_quarantine`, sidecar detail `sd_arabic_unsupported_by_tokenizer`).
 * Decisions: `pass` (no codes), `warn`, `review` (canonical.parquet) and `quarantine` (quarantine.parquet). A QA measurement
-  without a registered reason code is an `ADVISORY` check + `advisory_flags` entry only (docs/known_limitations.md item 5).
+  without a registered reason code is an `ADVISORY` check + `advisory_flags` entry only (docs/data/known_limitations.md item 5).
 * Edit-trace ops are sequential: each op's offsets index the input of its step (`invisible`, `nfc`, `punct`, `space`,
   `profile`), so replaying the steps in order reproduces `text.canonical` from `text.raw`.
 * `final/` is the only thing downstream packages may read; `stages/` layout may change within a minor version.

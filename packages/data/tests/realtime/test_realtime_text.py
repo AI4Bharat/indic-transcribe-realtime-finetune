@@ -446,7 +446,8 @@ def test_transliteration_command_recovers_the_rows(tmp_path, rt_dir, capsys):
 
 def test_make_fixture_realtime_runs_end_to_end(tmp_path, rt_dir):
     fx = tmp_path / "fx"
-    assert main(["make-fixture", str(fx), "--n", "20", "--model", "realtime"]) == 0
+    from indic_transcribe_data.testing.synth import write_corpus
+    write_corpus(fx, n=20, seed=7, model="realtime")        # what `itdb make-fixture --model realtime` calls (that choice exists in the Realtime repository only)
     assert main(["validate-recipe", str(fx / "recipe.yaml")]) == 0
     assert main(["run", str(fx / "recipe.yaml"), "--run-dir", str(fx / "run")]) == 2
     assert main(["backhalf", str(fx / "run"), str(tmp_path / "again"), "--model", "core"]) == 3    # family comes from FINAL.json

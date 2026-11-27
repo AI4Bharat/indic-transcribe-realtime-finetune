@@ -1,4 +1,5 @@
 import datetime as dt
+import json
 
 import pytest
 from omegaconf import OmegaConf
@@ -241,6 +242,17 @@ def test_packed_source_refusals(pack, tmp_path):
     pack.att.write_text(json.dumps(att))
     with pytest.raises(GateError, match="carries no pack_index_sha256"):
         pack.check(tarred=tar(ta, 0))
+
+
+def test_an_attestation_without_pack_index_hash_is_reported_once_for_many_sources(pack):
+    """An attestation from an older builder cannot bind any packed source; the two-source input_cfg used to repeat the
+    same reason once per source."""
+    att = json.loads(pack.att.read_text())
+    del att["pack_index_sha256"]
+    pack.att.write_text(json.dumps(att))
+    with pytest.raises(GateError) as e:
+        pack.check(input_cfg=str(pack.back / "input_cfg.nemo_tar.yaml"))
+    assert str(e.value).count("carries no pack_index_sha256") == 1
 
 
 def test_input_cfg_is_handed_to_nemo_as_an_absolute_inline_list(pack, make_cfg, monkeypatch, tmp_path):

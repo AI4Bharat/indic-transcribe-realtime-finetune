@@ -122,13 +122,16 @@ def apply_recipe_defaults(cfg: DictConfig) -> DictConfig:
     if cfg.train.max_steps is None and cfg.train.max_epochs is None:
         cfg.train.max_steps = tbl.max_steps
     if cfg.train.val_check_interval is None:
-        # val_check_interval counts training BATCHES across epochs (train.run passes check_val_every_n_epoch=None), and one
-        # optimizer step is accum_grad_batches batches, so max_steps // 10 batches is always <= max_steps // 10 steps:
-        # short runs validate (and keep a best checkpoint) at least once; long runs keep the recipe-table cadence.
-        interval = int(tbl.val_check_interval)
+        # The default cadence is counted in OPTIMIZER STEPS, then converted: Lightning counts an integer val_check_interval in
+        # training BATCHES (train.run passes check_val_every_n_epoch=None, so across epochs) and one optimizer step is
+        # accum_grad_batches batches. Counting the step cadence as batches made a preset with accum_grad_batches=4 validate
+        # every quarter of the intended steps: a 1,000-step adapter run validated every 25 steps and took about 4x longer.
+        # Cadence: the recipe table's value, at most max_steps // 10, so a short run still validates (and keeps a best
+        # checkpoint) at least once. An explicit train.val_check_interval is used as given (batches, or a fraction of an epoch).
+        steps = int(tbl.val_check_interval)
         if cfg.train.max_steps:
-            interval = min(interval, max(1, int(cfg.train.max_steps) // 10))
-        cfg.train.val_check_interval = interval
+            steps = min(steps, max(1, int(cfg.train.max_steps) // 10))
+        cfg.train.val_check_interval = steps * int(cfg.preset.accum_grad_batches)
     return cfg
 
 

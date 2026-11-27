@@ -333,11 +333,11 @@ def test_validation_interval_counts_batches_across_epochs(make_cfg):
     """Small data: an epoch shorter than val_check_interval never validated and never wrote a checkpoint, because
     Lightning counts an integer interval inside one epoch unless check_val_every_n_epoch is None."""
     from indic_transcribe_finetune.train.run import trainer_kwargs
-    for recipe, interval in (("low", 100), ("mid", 500), ("high", 1000)):
+    for recipe, steps in (("low", 100), ("mid", 250), ("high", 500)):       # optimizer steps, 2 micro-batches each on this preset
         kw = trainer_kwargs(make_cfg(recipe=recipe))
-        assert kw["val_check_interval"] == interval and kw["check_val_every_n_epoch"] is None
+        assert kw["val_check_interval"] == steps * 2 and kw["check_val_every_n_epoch"] is None
     kw = trainer_kwargs(make_cfg(sets=["train.max_steps=20"]))
-    assert kw["val_check_interval"] == 2 and kw["check_val_every_n_epoch"] is None and kw["max_steps"] == 20
+    assert kw["val_check_interval"] == 2 * 2 and kw["check_val_every_n_epoch"] is None and kw["max_steps"] == 20
     kw = trainer_kwargs(make_cfg(sets=["train.val_check_interval=0.5"]))        # a fraction of one epoch: Lightning's own meaning
     assert kw["val_check_interval"] == 0.5 and kw["check_val_every_n_epoch"] == 1
 

@@ -421,6 +421,7 @@ def check_gate(gate_cfg, *, family=None, tokenizer_hash=None, prompt_schema_hash
             prompt_schema_hash=prompt_schema_hash, max_age_hours=gate_cfg.get("max_age_hours", 168), now=now)
         if bind_source:
             reasons += verify_source_binding(att, data_cfg, dict(gate_cfg.get("manifest_files") or {}))
+        reasons = list(dict.fromkeys(reasons))     # one reason said once: an unbound pack was reported once per source
     if not reasons:
         return GateResult("PASS", att, digest, [])
     if gate_cfg.get("required", True) and not gate_cfg.get("override_unverified", False):

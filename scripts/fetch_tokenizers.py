@@ -19,6 +19,7 @@ from indic_transcribe_contracts.hub import FAMILIES, extract_tokenizer, fetch_mo
 from indic_transcribe_contracts.tokenizer_lock import find_assets_dir
 
 
+
 def main(argv: list[str]) -> int:
     if len(argv) != 1:
         print(__doc__, file=sys.stderr)
