@@ -1,0 +1,48 @@
+# Realtime (streaming RNNT + CTC, 27 languages, native script) short clips, END TO END:
+# ingest -> canonical audio -> realtime text stage -> T0/T1 QA -> final/ -> back half
+# (dedup, append-stable splits, mix, pack NeMo-tar + JSONL, read-back, HTML report, gate attestation).
+# Run:  itdb run recipes/short_clips_realtime.yaml --run-dir work/realtime-example --workers 8
+# Text contract (docs/data/realtime_text.md): the target is what the released model writes. Letters and spaces only,
+# English in lower case. Punctuation is removed. Rows with digits, Latin words in a non-English language, symbols read
+# aloud or any <unk> are QUARANTINED with a reason code, never edited. Write numbers in words in your transcripts.
+schema_version: itdb.pipeline/v1
+run:
+  name: realtime-example
+  seed: 1729
+  hard_fail_policy: quarantine_rows
+  chunk_size: 64
+models:
+  tokenizer: {model: realtime, require_zero_unk: true}   # 27 per-language tokenizers, taken from the model; add `path:` for a local copy
+  vad: {backend: webrtcvad, aggressiveness: 2}
+sources:
+  - id: vendor_hi
+    format: jsonl                # jsonl | csv | tsv | kaldi | hf_folder
+    path: data/hi/manifest.jsonl # columns: id, audio_filepath, text, [lang, speaker_id, document_id, duration, text_native]
+    audio_root: data/hi
+    language: hi                 # becomes target_lang: selects the tokenizer and the language prompt
+    license_id: CC-BY-4.0
+    redistribution_allowed: true
+    # columns: {transliterated: text_native}   # optional column: the transcript with Latin words written in the native script
+  - id: vendor_ta
+    format: jsonl
+    path: data/ta/manifest.jsonl
+    audio_root: data/ta
+    language: ta
+    license_id: internal-consent-v2
+text:
+  max_tokens: 1000               # the training dataset drops rows above 1000 tokens (required by the gate)
+  survival: {max_quarantine_fraction: 0.20, min_rows: 20}   # the build FAILS when a language loses more than this share of rows
+  # zwnj: delete             # opt-in: remove ZWNJ instead of quarantining the row (recorded in the attestation)
+  # ctc_infeasible: warn      # opt-in: keep rows with more tokens than 80 ms frames (infinite CTC loss) as a warning
+  # transliteration: {command: [python, tools/my_transliterator.py], version: "my_transliterator 1.0"}   # opt-in, yours: JSON lines in, JSON lines out; bump version when it changes
+processors:
+  - {id: ingest,             _target_: itdb.processors.Ingest}
+  - {id: audio_canonicalize, _target_: itdb.processors.AudioCanonicalizer}
+  - {id: text_normalize,     _target_: itdb.processors.RealtimeTextNormalizer}
+  - {id: qa_score,           _target_: itdb.processors.QualityGate}
+  - {id: finalize,           _target_: itdb.processors.Finalize}
+  - id: backhalf
+    _target_: itdb.processors.BackHalf
+    registry: work/realtime-example.split_registry.json
+    near_dedup: true
+    formats: [flat, nemo_tar]    # NeMo tarred shards (what the model trains from) + flat JSONL manifests

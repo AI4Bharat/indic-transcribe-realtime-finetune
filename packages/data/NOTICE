@@ -1,0 +1,22 @@
+indic-transcribe-data
+Copyright 2026 the indic-transcribe-data authors.
+
+This repository's CODE (the `indic-transcribe-data` builder and the `indic-transcribe-contracts` package under
+packages/contracts) is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The data you build with it is NOT covered by this licence. Every source keeps its own licence; `itdb` records `license_id`
+and `redistribution_allowed` per source and the `public` export profile refuses to release anything that is not
+redistributable under a registered licence.
+
+Released tokenizer files and models
+-----------------------------------
+The Indic-Transcribe Core and Flex tokenizers are derived from NVIDIA canary-1b-v2
+(https://huggingface.co/nvidia/canary-1b-v2), licensed by NVIDIA under CC-BY-4.0
+(https://creativecommons.org/licenses/by/4.0/). Changes were made. Tokenizer and model files are not part of this repository;
+they are supplied by you and verified against the SHA-256 lock in `indic-transcribe-contracts`. The Indic-Transcribe model
+weights are distributed under their own licence, published with the model release; this notice does not modify it.
+
+Third-party software
+--------------------
+Runtime dependencies are installed separately under their own licences and are not redistributed here
+(see LICENSES/third_party.md and `itdb doctor`).
