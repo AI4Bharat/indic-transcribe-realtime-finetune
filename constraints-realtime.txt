@@ -1,0 +1,11 @@
+# Realtime model only: the stack with which NeMo 3.0.0's numba RNNT loss (the training loss of this model) ran a forward
+# and backward pass on a CUDA GPU in a fresh Python 3.12 virtualenv (H100, torch 2.15.0 from PyPI), with no CUDA_HOME /
+# NUMBA_* variables set. It OVERRIDES the numpy pin of constraints.txt: numba 0.65 needs numpy < 2.5, and numba-cuda 0.30.4
+# (the latest release) does not import with numpy 2.5 (it references numpy.row_stack, removed in 2.5). numba 0.67 and 0.68
+# fail in that loss as well. Other combinations are untested. The installers apply it as:
+#   grep -v '^numpy==' constraints.txt > c.txt && pip install -c c.txt -c constraints-realtime.txt numpy numba numba-cuda nvidia-cuda-nvcc-cu12
+numpy==2.4.6
+numba==0.65.1
+numba-cuda==0.30.4
+llvmlite==0.47.0
+nvidia-cuda-nvcc-cu12==12.6.85

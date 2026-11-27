@@ -1,0 +1,6 @@
+.git
+runs
+.pytest_cache
+**/__pycache__
+*.nemo
+*.ckpt
