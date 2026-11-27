@@ -1,0 +1,7 @@
+# Every parameter trains (the regime the released model itself was trained with).
+regime:
+  name: full_ft
+  trainable: ['.*']
+  optional: []
+  trains_decoder: true
+  expected_trainable_fraction: [0.95, 1.0]

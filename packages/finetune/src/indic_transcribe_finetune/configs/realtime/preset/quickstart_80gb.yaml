@@ -1,0 +1,11 @@
+# UNVERIFIED: not measured on a 80 GB card. Start here, watch peak memory, then raise batch_duration.
+preset:
+  name: quickstart_80gb
+  gpu_mem_gb: 80
+  regime_hint: full_ft
+  max_duration: 30.0
+  batch_duration: 320.0
+  max_cuts: 16
+  accum_grad_batches: 2
+  precision: bf16-mixed
+  verified: false

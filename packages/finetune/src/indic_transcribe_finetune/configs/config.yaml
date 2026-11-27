@@ -1,0 +1,58 @@
+# Defaults. Composition order: config.yaml < base_model/* < regime/* < preset/* < recipe/* < user files < --set.
+run:
+  name: ???
+  output_dir: runs
+  seed: 42
+  resume: auto            # auto | never | <path to .ckpt>
+  allow_world_size_change: false
+  save_resolved_config: true
+runtime:
+  canonical:
+    nemo: 3.1.0
+  compatible_nemo: ["3.0.0"]
+  allow_untested: false
+  capabilities: [aggregate_tokenizer, romanized_prompt_slot, lang_fallback, max_token_len_filter, casefold_validation_wer]
+base_model: ???
+regime: ???
+preset: ???
+recipe: {size_tier: mid, calibrated: false}
+data:
+  # exactly one of manifest_filepath | tarred | shar_path | input_cfg
+  manifest_filepath: null
+  tarred: {tarred_audio_filepaths: null, manifest_filepath: null}
+  shar_path: null
+  input_cfg: null
+  validation_manifest: null     # path or list; TEST splits must never be used here
+  languages: []                 # target languages present in training data
+  mode_share: {}                # e.g. {native: 0.6, itn: 0.2, romanized: 0.2}; share of examples
+  gate:
+    attestation_path: null      # JSON emitted by the data builder (itdb) (gate_attestation.json)
+    required: true
+    max_age_hours: 168
+    override_unverified: false  # stamps UNVERIFIED in the run manifest, never PASS
+    manifest_files: {}          # split -> local manifest path; hashes recomputed vs attestation
+flex:
+  require_all_modes: true
+  mode_replay_min_ratio: 0.20
+  itn_replay_min_ratio: 0.10
+  romanized_replay_min_ratio: 0.10
+  preservation_exception: none  # none | frozen_decoder_with_replay | teacher_consistency | uncertified
+tokenizer:
+  extension: {enabled: false}   # v1.1 (D-19)
+  require_zero_unk: true
+  expected_vocab_size: 7152
+  preserve_old_ids: true
+adapter: {enabled: false, dim: 128, norm: pre, dropout: 0.05, locations: [encoder, decoder]}
+lora: {enabled: false}
+optim: {name: adamw, lr: null, betas: [0.9, 0.98], eps: 1.0e-8, weight_decay: 0.01, grad_clip: 1.0,
+        sched: {name: CosineAnnealing, warmup_ratio: null, min_lr_ratio: 0.10}}
+train: {max_steps: null, max_epochs: null, val_check_interval: null,
+        save_top_k: 5, monitor: val_wer_avg, monitor_mode: min,
+        baseline_cell_wer: {},   # only with monitor: val_macro_wer; {"<lang>|<mode>": base WER fraction} for the regression guard
+        batchnorm_stats: frozen}  # frozen: BatchNorm stays in eval mode (released running statistics; weight and bias still train); update: trainable BatchNorm updates its statistics from each batch (stock NeMo)
+spec_augment: {freq_masks: 2, time_masks: 2, freq_width: 27, time_width: 0.05}
+trainer: {devices: -1, num_nodes: 1, accelerator: gpu, strategy: ddp, log_every_n_steps: 10,
+          max_time_margin_minutes: 12}
+model_overrides: {}           # only train_ds, validation_ds, test_ds, optim, spec_augment, decoding
+security: {hydra_target_policy: registry_only}
+logging: {wandb: {enabled: false, project: null, entity: null}}

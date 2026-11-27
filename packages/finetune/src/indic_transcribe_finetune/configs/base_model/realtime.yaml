@@ -1,0 +1,46 @@
+# Indic-Transcribe Realtime: cache-aware FastConformer, hybrid RNNT + CTC, 27 per-language vocabularies of 256.
+base_model:
+  family: realtime
+  # The Hub repository is PRIVATE at the time of this release: `--model realtime` only works for accounts with access.
+  # Everyone else passes a local file: --model /path/to/indic_transcribe_rt.nemo
+  hf_repo: bodhan-ai/indic-transcribe-realtime
+  revision: 5025babf34a5ce2aa1cdc8d08ad4f84ba50c5700
+  nemo_filename: indic_transcribe_rt.nemo
+  local_path: null
+  sha256: 7a710f0376094b2ad7b044964596e6b183820ee23aa0a066884b18f5e82c70d9   # sha256 of the released .nemo this toolkit was tested with
+  allow_unpinned: false
+  expected_arch: EncDecHybridRNNTCTCBPEModelWithPrompt
+  vocab_size: 6912
+  prompt_format: null      # language is a one-hot prompt index, not a text prompt
+  tokenizer_plugin: null   # stock NeMo aggregate tokenizer
+  verify_tokenizer_lock: true   # the 27 SentencePiece models must match the lock in realtime/registry.py
+  tokenizer_hash: null
+  tokenizer_langs: null
+  strict: true
+runtime:
+  capabilities: [multisoftmax_overlay]
+tokenizer:
+  expected_vocab_size: 6912
+adapter: {locations: [encoder]}          # residual adapters on the encoder layers only
+# released SFT values that a fine-tune keeps unless you override them
+optim: {weight_decay: 0.001, grad_clip: 0.5}
+spec_augment: {freq_masks: 2, time_masks: 10, freq_width: 27, time_width: 0.05}
+realtime:
+  # Probability of each of the 7 attention contexts per training batch, largest lookahead first. null = uniform, as in
+  # the release. Anything else specialises the model to some lookaheads and is stamped `lookahead_specialised`.
+  att_context_probs: null
+  # After every optimizer step, restore the output rows (RNNT joint, prediction-net embedding, CTC head) of the
+  # languages NOT listed in data.languages, so weight decay cannot move vocabulary rows that received no gradient.
+  # Always on (and extended to the shared blank row) in regime adapter_lang_gated.
+  protect_unseen_language_rows: true
+  encoder_top_n: 4           # regime encoder_top_n: how many of the last encoder layers train
+  validation_batch_size: 8
+  # In-training validation runs once per lookahead listed here (largest and smallest by default) and the monitored
+  # val_wer_avg is their mean, so checkpoint selection sees the 80 ms operating point too.
+  validation_lookaheads: [47, 0]
+  train_target_rows: true    # regime adapter_lang_gated: also train the output rows of the languages in data.languages
+                             # (false = adapters only; measured long-stream WER drift vs base: docs/finetune/realtime.md)
+  eval:
+    lookaheads: [47, 7, 0]   # right context in 80 ms frames: largest, a middle one, smallest
+    decoders: [rnnt, ctc]
+    batch_size: 16

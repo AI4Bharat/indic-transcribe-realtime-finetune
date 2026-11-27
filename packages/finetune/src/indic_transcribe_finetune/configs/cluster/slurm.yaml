@@ -1,0 +1,10 @@
+cluster:
+  kind: slurm
+  nodes: 1
+  gpus_per_node: 8
+  time_limit: "24:00:00"
+  partition: null
+  account: null
+  job_name: itf-train
+  container_image: null        # optional enroot/pyxis image
+  extra_env: {}

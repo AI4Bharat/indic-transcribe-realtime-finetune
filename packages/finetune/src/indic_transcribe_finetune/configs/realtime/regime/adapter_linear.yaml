@@ -1,0 +1,8 @@
+# Residual bottleneck adapters on every encoder layer; everything released stays frozen.
+regime:
+  name: adapter_linear
+  trainable: ['\.adapter_layer\.']
+  optional: []
+  trains_decoder: false
+  expected_trainable_fraction: [0.0005, 0.05]
+adapter: {enabled: true}

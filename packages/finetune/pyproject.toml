@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "indic-transcribe-finetune"
+version = "0.1.0.dev0"
+description = "Fine-tuning toolkit for the Indic-Transcribe ASR models (Core, Flex and Realtime)"
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "Apache-2.0" }
+# contracts is resolved from the repository (packages/contracts); install it first: see scripts/install.sh
+# platformdirs: required by NeMo/wandb/pooch but no longer pulled in by recent torch wheels
+dependencies = ["omegaconf>=2.3", "pyyaml>=6.0", "platformdirs", "indic-transcribe-contracts==1.0.4"]
+
+[project.optional-dependencies]
+nemo = ["nemo_toolkit[asr]==3.0.0"]   # PyPI release; 3.1.0 is not on PyPI (build from source)
+export = ["safetensors>=0.4"]
+hub = ["huggingface_hub>=0.24", "filelock"]   # `itf fetch-model`, `--model <family name>`
+dev = ["pytest>=8"]
+
+[project.scripts]
+itf = "indic_transcribe_finetune.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+indic_transcribe_finetune = ["configs/**/*.yaml", "launch/*.tmpl", "licenses/*.txt"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+  "nemo: requires a supported NeMo install (cluster / container)",
+  "gpu: requires a CUDA GPU",
+]
+addopts = "-m 'not nemo and not gpu'"

@@ -1,0 +1,8 @@
+#!/bin/bash
+# Single- or multi-node torchrun launcher. On multi-node, run this on every node with the same
+# RDZV endpoint; set NODE_RANK-independent c10d rendezvous.
+set -euo pipefail
+export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+torchrun --nnodes=${nnodes} --nproc_per_node=${nproc_per_node} \
+  --rdzv_backend=${rdzv_backend} --rdzv_endpoint=${rdzv_endpoint} --rdzv_id=${job_name} \
+  -m indic_transcribe_finetune.train.run --config ${config_path} --model ${model_path}

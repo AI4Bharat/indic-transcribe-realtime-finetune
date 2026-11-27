@@ -1,0 +1,10 @@
+# DEFAULT. Residual adapters on every encoder layer that act ONLY on rows whose language is in data.languages, plus the
+# output rows (RNNT joint, prediction-net embedding, CTC head) of those languages. Everything shared stays frozen and
+# the shared blank row is restored after every step, so every other language is bit-identical to the base model.
+regime:
+  name: adapter_lang_gated
+  trainable: ['\.adapter_layer\.', '^joint\.joint_net\.2\.', '^ctc_decoder\.decoder_layers\.0\.', '^decoder\.prediction\.embed\.']
+  optional: []
+  trains_decoder: false
+  expected_trainable_fraction: [0.0005, 0.08]
+adapter: {enabled: true}

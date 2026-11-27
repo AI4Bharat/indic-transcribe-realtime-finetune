@@ -1,0 +1,8 @@
+# RNNT prediction network + joint + CTC head (including every per-language output slice). Encoder and language-prompt
+# projection stay frozen.
+regime:
+  name: heads_only
+  trainable: ['^decoder\.', '^joint\.', '^ctc_decoder\.']
+  optional: []
+  trains_decoder: true
+  expected_trainable_fraction: [0.02, 0.06]

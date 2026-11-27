@@ -1,0 +1,10 @@
+# 1-10 h per language. UNCALIBRATED starting values (calibrated: false): no fine-tune of this model has been run to convergence.
+# The released realtime model was trained with AdamW + Noam (warm-up 40k steps), which gives no fine-tuning learning
+# rate, so these are the Core/Flex values of the same tier, by analogous regime: both adapter regimes take the
+# adapter_linear value, heads_only takes decoder_only, encoder_top_n takes encoder_frozen, full_ft takes full_ft.
+recipe: {size_tier: low, calibrated: false}
+recipe_table:
+  lr: {adapter_lang_gated: 1.0e-4, adapter_linear: 1.0e-4, heads_only: 5.0e-6, encoder_top_n: 3.0e-6, full_ft: 1.0e-6}
+  warmup_ratio: 0.10
+  max_steps: 8000
+  val_check_interval: 100

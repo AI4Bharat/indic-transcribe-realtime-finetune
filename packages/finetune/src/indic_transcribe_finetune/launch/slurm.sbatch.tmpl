@@ -1,0 +1,17 @@
+#!/bin/bash
+#SBATCH --job-name=${job_name}
+#SBATCH --nodes=${nodes}
+#SBATCH --ntasks-per-node=${gpus_per_node}
+#SBATCH --gpus-per-node=${gpus_per_node}
+#SBATCH --time=${time_limit}
+#SBATCH --signal=USR1@600
+${partition_line}${account_line}
+# One process per GPU: Lightning reads the Slurm environment (SLURM_NTASKS, SLURM_PROCID, ...).
+# Resume: re-submit the same script; `itf` refuses a changed world size or config hash.
+set -euo pipefail
+export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+export HYDRA_FULL_ERROR=1
+${extra_env}
+# Credentials (e.g. WANDB_API_KEY) come from your environment or secret manager, never from this file.
+srun ${container_args}python -m indic_transcribe_finetune.train.run \
+  --config ${config_path} --model ${model_path}

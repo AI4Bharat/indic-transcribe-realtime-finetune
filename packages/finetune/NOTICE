@@ -1,0 +1,33 @@
+indic-transcribe-realtime-finetune
+
+This repository's CODE (the packages under packages/) is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The overlay package indic_transcribe_rt_shim (packages/rt_shim) is derived from NVIDIA NeMo (https://github.com/NVIDIA/NeMo,
+Apache-2.0, Copyright NVIDIA CORPORATION) with modifications by AI4Bharat. Its files keep the NeMo licence header with a
+change notice.
+
+The data you build with it is NOT covered by this licence. Every source keeps its own licence; `itdb` records `license_id`
+and `redistribution_allowed` per source and the `public` export profile refuses to release anything that is not
+redistributable under a registered licence.
+
+Third-party attribution; released tokenizers and models
+-------------------------------------------------------
+The Indic-Transcribe Realtime model that this toolkit fine-tunes, and its tokenizers, are derived from NVIDIA
+nemotron-3.5-asr-streaming-0.6b (https://huggingface.co/nvidia/nemotron-3.5-asr-streaming-0.6b), which NVIDIA releases under
+the OpenMDW License Agreement, version 1.1 (OpenMDW-1.1, https://openmdw.ai/license/1-1/). OpenMDW-1.1 requires that a copy of
+the agreement and all copyright and origin notices are retained with any distribution of the model materials; a verbatim
+copy is in packages/finetune/src/indic_transcribe_finetune/licenses/OPENMDW_1.1.txt. Changes were made: training and
+fine-tuning for Indic languages with per-language output vocabularies.
+
+Model weights and tokenizer files are NOT part of this repository and are NOT covered by the Apache-2.0 licence of the code.
+The tokenizer files are supplied by you and verified against the SHA-256 lock in `indic-transcribe-contracts`. The
+Indic-Transcribe model weights are distributed under the Indic Open Model License; read the licence text published with the
+model release. This file references that licence and the NVIDIA notice; it does not reproduce, merge, modify or supersede
+either. Every model export produced by this toolkit carries the two notices separately (LICENSES/, NOTICE,
+MODEL_PROVENANCE.json).
+
+Third-party software
+--------------------
+Runtime dependencies (NVIDIA NeMo, PyTorch, Lightning, Lhotse, SentencePiece, safetensors, OmegaConf, PyYAML, numpy,
+numba, pyarrow, soundfile, soxr, and others) are installed separately under their own licences and are not redistributed
+here (see LICENSES/third_party.md and `itdb doctor`).
