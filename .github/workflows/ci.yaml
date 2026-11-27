@@ -1,0 +1,100 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      # job level, so that a step's `if:` can see it (a step's own env is not visible to its `if`); only a flag, the token
+      # itself is given to the one step that needs it
+      HAS_HF_TOKEN: ${{ secrets.HF_TOKEN != '' }}
+    strategy:
+      matrix:
+        python: ["3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg libsndfile1
+      - name: Install all three packages (editable, contracts first)
+        run: scripts/install.sh
+      - run: itcontracts verify-lock
+      - name: Test contracts
+        run: python -m pytest -q -p no:cacheprovider
+        working-directory: packages/contracts
+      - name: Test data builder (tokenizer-dependent tests skip here; the tokenizer-tests job runs them)
+        run: python -m pytest -q -p no:cacheprovider
+        working-directory: packages/data
+      - name: Test fine-tuning toolkit (markers nemo/gpu are deselected by default)
+        run: python -m pytest -q -p no:cacheprovider
+        working-directory: packages/finetune
+      - name: Release scan 1, data builder doctor (environment, lock, licence closure, secret scan)
+        run: itdb doctor --repo .
+      - name: Release scan 2, licence / secret / internal-path scan
+        run: python scripts/scan_release.py
+      - name: Byte-compile
+        run: python -m compileall -q packages/*/src
+      - name: Data quickstart (exit 0 PASS or 2 UNVERIFIED without NeMo); needs the HF_TOKEN secret (gated model)
+        if: env.HAS_HF_TOKEN == 'true'
+        run: |
+          itdb make-fixture "$RUNNER_TEMP/fx" --n 24
+          rc=0; itdb run "$RUNNER_TEMP/fx/recipe.yaml" --run-dir "$RUNNER_TEMP/fx/run" || rc=$?
+          test $rc -le 2
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+  # Secrets cannot be read in a job-level `if:`, so this job only reports whether the Hub token is set.
+  secrets-probe:
+    runs-on: ubuntu-latest
+    outputs:
+      has_hf_token: ${{ steps.probe.outputs.has_hf_token }}
+    steps:
+      - id: probe
+        run: echo "has_hf_token=${{ secrets.HF_TOKEN != '' }}" >> "$GITHUB_OUTPUT"
+  # The released tokenizer files are not in this repository. This job fetches them from the pinned model releases and
+  # runs the WHOLE suite of all three packages with INDIC_TRANSCRIBE_REQUIRE_TOKENIZERS=1: a tokenizer skip is a failure.
+  # Without the HF_TOKEN secret (forks, outside pull requests) the job is skipped and shows as skipped.
+  tokenizer-tests:
+    needs: [test, secrets-probe]
+    if: needs.secrets-probe.outputs.has_hf_token == 'true'
+    runs-on: ubuntu-latest
+    env:
+      INDIC_TRANSCRIBE_REQUIRE_TOKENIZERS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg libsndfile1
+      - run: scripts/install.sh
+      - name: Obtain the released tokenizer files (one .nemo on disk at a time, sha256 and lock checked)
+        run: python scripts/fetch_tokenizers.py "$RUNNER_TEMP/tokenizers"
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+      - name: Whole suites with the tokenizer files; any tokenizer skip fails
+        env:
+          INDIC_TRANSCRIBE_TOKENIZER_DIR: ${{ runner.temp }}/tokenizers
+        run: |
+          (cd packages/contracts && python -m pytest -q -p no:cacheprovider)
+          (cd packages/data && python -m pytest -q -p no:cacheprovider)
+          (cd packages/finetune && python -m pytest -q -p no:cacheprovider)
+  config-matrix:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: scripts/install.sh
+      - name: Resolve every base x regime x preset
+        run: |
+          for b in realtime; do for r in adapter_lang_gated adapter_linear heads_only encoder_top_n full_ft; do
+            for p in quickstart_24gb quickstart_48gb quickstart_80gb; do
+              itf resolve --base $b --regime $r --preset $p --set run.name=ci \
+                --set data.manifest_filepath=x.jsonl > /dev/null || exit 1
+            done; done; done

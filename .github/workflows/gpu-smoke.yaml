@@ -1,0 +1,17 @@
+name: gpu-smoke
+# Manual / scheduled on a self-hosted GPU runner with NeMo installed (3.0.0 from PyPI, or 3.1.0 built from source). Never part of PR CI.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: [self-hosted, gpu]
+    steps:
+      - uses: actions/checkout@v4
+      - run: scripts/install.sh --nemo
+      - name: NeMo-dependent and GPU tests (Core + Flex adapter smokes, export/reload parity)
+        run: python -m pytest -q -m "nemo or gpu" tests/nemo tests/gpu
+        working-directory: packages/finetune
+        env:
+          ITF_CORE_NEMO: ${{ secrets.ITF_CORE_NEMO }}
