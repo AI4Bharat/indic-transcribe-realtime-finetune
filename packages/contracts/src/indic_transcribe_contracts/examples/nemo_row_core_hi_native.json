@@ -1,0 +1,17 @@
+{
+  "audio_filepath": "train/shard-000001.tar#seg-0001.flac",
+  "duration": 12.5,
+  "id": "seg-hi-native-0001",
+  "itn": "false",
+  "lang": "hi",
+  "pnc": "yes",
+  "provenance_ref": "prov-0001",
+  "romanized": "false",
+  "schema_version": "itdb.nemo-aed/v1.0",
+  "segment_id": "seg-hi-0001",
+  "shard_id": "shard-000001",
+  "source_lang": "hi",
+  "target_lang": "hi",
+  "taskname": "asr",
+  "text": "आज मौसम बहुत अच्छा है."
+}

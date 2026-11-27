@@ -1,0 +1,14 @@
+{
+  "audio_filepath": "audio/ab/seg-0001.flac",
+  "duration": 12.5,
+  "id": "seg-hi-native-0001",
+  "lang": "hi",
+  "provenance_ref": "prov-0001",
+  "schema_version": "itdb.nemo-rnnt-prompt/v1.0",
+  "segment_id": "seg-hi-0001",
+  "shard_id": "shard-000000",
+  "source_lang": "hi",
+  "target_lang": "hi",
+  "taskname": "asr",
+  "text": "आज मौसम बहुत अच्छा है"
+}

@@ -1,0 +1,449 @@
+{
+  "contract_version": "itcontracts/1.0",
+  "languages": {
+    "core": [
+      "as",
+      "bn",
+      "brx",
+      "doi",
+      "gu",
+      "hi",
+      "kn",
+      "ks",
+      "kok",
+      "mai",
+      "ml",
+      "mni",
+      "mr",
+      "ne",
+      "or",
+      "pa",
+      "sa",
+      "sat",
+      "sd",
+      "ta",
+      "te",
+      "ur",
+      "en",
+      "bho",
+      "bhb"
+    ],
+    "flex": [
+      "as",
+      "bn",
+      "brx",
+      "doi",
+      "gu",
+      "hi",
+      "kn",
+      "ks",
+      "kok",
+      "mai",
+      "ml",
+      "mni",
+      "mr",
+      "ne",
+      "or",
+      "pa",
+      "sa",
+      "sat",
+      "sd",
+      "ta",
+      "te",
+      "ur",
+      "en",
+      "bho",
+      "bhb",
+      "hne",
+      "bgc"
+    ],
+    "realtime": [
+      "as",
+      "bn",
+      "brx",
+      "doi",
+      "gu",
+      "hi",
+      "kn",
+      "ks",
+      "kok",
+      "mai",
+      "ml",
+      "mni",
+      "mr",
+      "ne",
+      "or",
+      "pa",
+      "sa",
+      "sat",
+      "sd",
+      "ta",
+      "te",
+      "ur",
+      "en",
+      "bho",
+      "bhb",
+      "bgc",
+      "hne"
+    ],
+    "registry_sha256": "89f7ef870eff19e3c33d2da8ac4c37cb50d6372bd4e01a04f0c3dc62824551f1"
+  },
+  "modes": {
+    "model_modes": {
+      "core": [
+        "native"
+      ],
+      "flex": [
+        "native",
+        "itn",
+        "romanized"
+      ],
+      "realtime": [
+        "native"
+      ]
+    },
+    "tuples": {
+      "itn": [
+        "true",
+        "false"
+      ],
+      "native": [
+        "false",
+        "false"
+      ],
+      "romanized": [
+        "false",
+        "true"
+      ]
+    }
+  },
+  "package": {
+    "dependency": "indic-transcribe-contracts==1.0.4",
+    "name": "indic-transcribe-contracts",
+    "version": "1.0.4"
+  },
+  "policy": {
+    "BANNED_LITERALS": [
+      "REDACTED",
+      "<unk>",
+      "<pad>",
+      "�",
+      "[noise]",
+      "<noise>",
+      "[inaudible]",
+      "[PII]"
+    ],
+    "CLIPPING": {
+      "fail_affected_frame_fraction": 0.02,
+      "fail_run_samples": 10,
+      "hard_clip_amplitude": 0.999,
+      "near_clip_amplitude": 0.98,
+      "quarantine_fraction": 0.005,
+      "warn_fraction": 0.0001
+    },
+    "DURATION": {
+      "absolute_max_sec": 40.0,
+      "allow_overflow": false,
+      "hard_max_sec": 30.0,
+      "ideal_range_sec": [
+        8.0,
+        22.0
+      ],
+      "overflow_max_sec": 38.0,
+      "soft_min_sec": 2.0,
+      "strict_gold_min_sec": 0.8,
+      "structural_min_sec": 0.3,
+      "target_sec": 16.0
+    },
+    "HYDRA_TARGET_NAMESPACE": "itdb.processors.",
+    "NATIVE_DIGITS": {
+      "allow_native_digits": false,
+      "residual_digit_action": "reject"
+    },
+    "SAMPLE_RATE": 16000,
+    "SCRIPT_PURITY": {
+      "quarantine_fraction": 0.95,
+      "unexpected_run_graphemes": 3,
+      "warn_fraction": 0.99
+    },
+    "SHARDS": {
+      "max_examples_per_shard": 5000,
+      "minimum_shards_per_rank": 8,
+      "target_shard_bytes": 1073741824
+    },
+    "TARGET_DERIVATIONS_ALLOWED": [
+      "human",
+      "imported_verified"
+    ],
+    "TEACHER": {
+      "cer_review": 0.6,
+      "cer_warn": 0.35,
+      "reject_enabled": false,
+      "wer_review": 0.8,
+      "wer_warn": 0.5
+    },
+    "TOKENIZER": {
+      "expected_vocab_size": 7152,
+      "extension_enabled": false,
+      "require_zero_unk": true
+    }
+  },
+  "realtime": {
+    "blank_id": 256,
+    "lang_field": "target_lang",
+    "languages": [
+      "as",
+      "bn",
+      "brx",
+      "doi",
+      "gu",
+      "hi",
+      "kn",
+      "ks",
+      "kok",
+      "mai",
+      "ml",
+      "mni",
+      "mr",
+      "ne",
+      "or",
+      "pa",
+      "sa",
+      "sat",
+      "sd",
+      "ta",
+      "te",
+      "ur",
+      "en",
+      "bho",
+      "bhb",
+      "bgc",
+      "hne"
+    ],
+    "num_prompts": 128,
+    "prompt_index": {
+      "as": 63,
+      "bgc": 72,
+      "bhb": 73,
+      "bho": 74,
+      "bn": 36,
+      "brx": 75,
+      "doi": 76,
+      "en": 0,
+      "gu": 42,
+      "hi": 6,
+      "hne": 77,
+      "kn": 43,
+      "kok": 78,
+      "ks": 79,
+      "mai": 84,
+      "ml": 44,
+      "mni": 85,
+      "mr": 41,
+      "ne": 46,
+      "or": 59,
+      "pa": 86,
+      "sa": 87,
+      "sat": 88,
+      "sd": 89,
+      "ta": 39,
+      "te": 40,
+      "ur": 37
+    },
+    "text_contract": {
+      "apostrophe_languages": [
+        "as",
+        "brx",
+        "doi",
+        "or",
+        "pa",
+        "en"
+      ],
+      "frame_sec": 0.08,
+      "markup_categories": [
+        "Ps",
+        "Pe"
+      ],
+      "markup_chars": "()*<>[]{}",
+      "max_transcript_tokens": 1000,
+      "normalizer_revision": "itdb-rt-v2+1dfc4ae5dfb7ddb3",
+      "not_spoken": "()*<>[]{|}~",
+      "punctuation": "strip_all_except_apostrophe_languages",
+      "quotes_in_ps_pe": "‚„⹂〝〞〟",
+      "spoken_extra": "#%&@°؉؊٪‰℃℉№",
+      "zwj_languages": [
+        "bn",
+        "hi",
+        "kn",
+        "ml",
+        "mr",
+        "or",
+        "te"
+      ]
+    },
+    "tokenizer_files": {
+      "as": "ddf2634eba994fed43b3dd9fb591ccda494f9cf3d19768cd2c4b8d0f834c85de",
+      "bgc": "b7a3d148e3789dcd6876f20ce23e0a60aa9aab61a1e1ccf8f840799d1b11b1de",
+      "bhb": "187786bc7bdfec748a5855cc2f90af46f6d7ef5718f51c409d95c5cc164c59b8",
+      "bho": "ad77d53740c5cee1d1a926a0e5f2641ca2bbfea2ab91269ac51230c0e4862a69",
+      "bn": "4a987b6323709f953535a3c36eeef24e4f94110765ad87fe30c208ff00b9ff2c",
+      "brx": "40079256cbaf789f78d1bc6488af4093af7572334908f6633727bf0589dc7349",
+      "doi": "9b02f7414a855de4ad04724a42452d7349440f226aba847ea33dd5afa7671846",
+      "en": "e7109c37d438948b5bf12149f97695c554f6da34194ef28d1e56ae3ce6cb6335",
+      "gu": "462bb2b2e22e94573eeb9c416d3f360d8cae6ae9cdd722f756f4ab116b253e47",
+      "hi": "240cee093c7635e65256f74cef6e66012f210d112210d8ffcf2990441be666cd",
+      "hne": "3dd99f0c9cb7268ad3bff7068223f42efa24294484a67b2aea7510fab4d1f59c",
+      "kn": "ac6058f4f6fc7d59374e47cf4ae510106f4217dfc0d6ce6178109c09454ab02c",
+      "kok": "04a86f3d405b47182b942c587484cbbc08b52c26d40dbb6b9e889cd33f8d06f8",
+      "ks": "9eed7512746edf90e64351bf05fa1690df1807280a47b99dc18ae88d9463ed3a",
+      "mai": "4e9a6ad613b9ac3b923524e23108e7d339d74eed756f08bd77cdf930cec65212",
+      "ml": "c7d25359abe29280e0f10763ca87749b353d8622412a5f4aab116ef20723595e",
+      "mni": "2e577f4bd1f0e7d755915edf55c36303eb2d65ef07e98f1902af0e967e147e4a",
+      "mr": "ee1d3bbd8a09419d830f60ebd8b3b003106c5aa998b2e2ebee1a90cc54cb32fa",
+      "ne": "9f1e6cfd471c87b6184edd1fb7d0a46b447dc889b5258b17f7ed7aa9655bd9a6",
+      "or": "8b56caf6a827da59f838b2e92b7cca24f217cf2be8e9faac50628b722587a50a",
+      "pa": "f9325a604bbbfb2646a970d4ecd7c5b134cc6b83a4e8058eb66d219d26f8c45c",
+      "sa": "78c35cbe22ee712ff2a38c1f50002026da46e246f17d7b7d0363242f0aa2856b",
+      "sat": "258b6da955bc017683c706c9488baa3b46358e7d1c398cad5ffbc98abe350d41",
+      "sd": "8e73b553b10af69ecbd5e34ee2823470e8c2c9005685f423365ae89675628b6c",
+      "ta": "cc3d482cae7f0a02ed9648c3b2c92af6f2f0d235ffb745f31a15e11455984828",
+      "te": "2830f644d9f4f9519928c7854b89ff56fef9fbe2ccde884bda75264f5510ae28",
+      "ur": "4f2d5600f49d2949c75ef838214c816fae92912a252aa6c138635c7374f1f077"
+    },
+    "unk_id": 0,
+    "vocab_per_lang": 256
+  },
+  "reason_codes_sha256": "09632ba6563d94e886bc6f9ad1cae70f3ad0af125631313ffeb2e6046adbccc3",
+  "regimes": {
+    "core": [
+      "adapter_linear",
+      "decoder_only",
+      "encoder_frozen",
+      "full_ft"
+    ],
+    "flex": [
+      "adapter_linear",
+      "decoder_only",
+      "encoder_frozen",
+      "full_ft"
+    ],
+    "realtime": [
+      "adapter_lang_gated",
+      "adapter_linear",
+      "full_ft",
+      "heads_only",
+      "encoder_top_n"
+    ]
+  },
+  "schemas": {
+    "canonical_manifest_row": {
+      "sha256": "48a85a98f1bc402667b3d5c29ede95274b91a96eab6dd50f8e33f9a635c423a8"
+    },
+    "gate_attestation": {
+      "sha256": "01323f463630d60f252cd194a7be34263fe846de998ca6268538a8d742ea4b5b"
+    },
+    "license_registry": {
+      "sha256": "ec08f47ded6c0fb1ef5a7a783350a0c98a182ee0db4eea52e5a8a0a1ce1de205"
+    },
+    "nemo_manifest_row": {
+      "sha256": "4ca24ea11c794ba0434b27d1516994aa11c055eb96686a11f49b7d08d38b1989"
+    },
+    "qa_sidecar": {
+      "sha256": "601bd1a1e2c876afab1a2c936b1d418f6f9ec17ac787fedc1c5e99d805485b70"
+    },
+    "realtime_manifest_row": {
+      "sha256": "32c762b9380520a4613801c5b866988963e1323ee2463b7de69dbb7644694857"
+    },
+    "reason_codes": {
+      "sha256": "85f2d51e5c6405fd7d757a39734b5b24282b250b2ee64ead8818adaab47a0a4b"
+    },
+    "run_manifest": {
+      "sha256": "f4a81d74356edb194a48c83d566429479e8c11335a91b9694990144f0862f11b"
+    }
+  },
+  "tokenizer": {
+    "files": {
+      "core": {
+        "tokenization_indic_canary.py": "7dd544fb33112d16312be6093c388e4ea44e218bf4c751919b53ca733e92985e",
+        "tokenizer_config.json": "171cea93b631eeaaf468911568602ae9c917dc340de375573244e59fb3c79d3a",
+        "tokenizer_multilingual.model": "caac4b6023fe90422bd2658f89e18b9eda53b78bb54be85a212ebba480dc29bd",
+        "tokenizer_spl_tokens.model": "9284f78edfa1f1ffa27d392ff83808f201159054866e07ea07584254718445b1"
+      },
+      "flex": {
+        "tokenization_indic_canary.py": "7dd544fb33112d16312be6093c388e4ea44e218bf4c751919b53ca733e92985e",
+        "tokenizer_config.json": "7a1ab1b57c723512d10313953b327449e124c3f9be9273c6ee1bdf219576cf3c",
+        "tokenizer_multilingual.model": "caac4b6023fe90422bd2658f89e18b9eda53b78bb54be85a212ebba480dc29bd",
+        "tokenizer_spl_tokens.model": "1fa35f710e3c6ee823923a2454a7ecc5245f3878d5e8ed46c24dfe3170e248f5"
+      }
+    },
+    "lang_token_ids": {
+      "core": {
+        "as": 33,
+        "bhb": 24,
+        "bho": 25,
+        "bn": 42,
+        "brx": 46,
+        "doi": 62,
+        "en": 66,
+        "gu": 84,
+        "hi": 89,
+        "kn": 104,
+        "kok": 108,
+        "ks": 106,
+        "mai": 126,
+        "ml": 130,
+        "mni": 137,
+        "mr": 134,
+        "ne": 143,
+        "or": 149,
+        "pa": 157,
+        "sa": 166,
+        "sat": 167,
+        "sd": 171,
+        "ta": 185,
+        "te": 187,
+        "ur": 199
+      },
+      "flex": {
+        "as": 33,
+        "bgc": 26,
+        "bhb": 24,
+        "bho": 25,
+        "bn": 42,
+        "brx": 46,
+        "doi": 62,
+        "en": 66,
+        "gu": 84,
+        "hi": 89,
+        "hne": 27,
+        "kn": 104,
+        "kok": 108,
+        "ks": 106,
+        "mai": 126,
+        "ml": 130,
+        "mni": 137,
+        "mr": 134,
+        "ne": 143,
+        "or": 149,
+        "pa": 157,
+        "sa": 166,
+        "sat": 167,
+        "sd": 171,
+        "ta": 185,
+        "te": 187,
+        "ur": 199
+      }
+    },
+    "prompt_schema_hash": {
+      "core": "5f846a6d9931eb1e60d75847a23d9d90d2ddd2e517c1f94549335662c23f68f7",
+      "flex": "47a5a688fd60de05e6e8b45afee7a572a15f7fb421acc6d3ae6c5d3a8808deed",
+      "realtime": "255fe888746db5205c8c26aa4dcae7f52a99fda63605e729d11bac31a97eccfa"
+    },
+    "tokenizer_hash": {
+      "core": "45602d5b10fd9477b3c69c4197df80ad258e2fa486dd427ffad1aaaef6c5632c",
+      "flex": "bd6ab273032fa01821119e750cdc007429532e65f73c6d52ad1fbb24b9d4274c",
+      "realtime": "78b790dcaed35b0da80d67f88ed93f75bc48b94115a5492bf059d77f4fe507cd"
+    },
+    "vocab_size": 7152
+  }
+}

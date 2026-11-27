@@ -1,0 +1,259 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:indic-transcribe:schema:run-manifest:1.0",
+  "title": "Fine-tune run manifest",
+  "x-contract-version": "itcontracts/1.0",
+  "x-schema-version": "itf.run-manifest/v1.0",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "itf.run-manifest/v1.0"
+    },
+    "contract_version": {
+      "const": "itcontracts/1.0"
+    },
+    "contracts_dependency": {
+      "const": "indic-transcribe-contracts==1.0.4"
+    },
+    "contracts_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:\\-]{0,255}(?![\\s\\S])"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})(?![\\s\\S])"
+    },
+    "model": {
+      "type": "object",
+      "properties": {
+        "family": {
+          "enum": [
+            "core",
+            "flex",
+            "realtime"
+          ]
+        },
+        "revision": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}(?![\\s\\S])"
+        },
+        "nemo_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+        },
+        "tokenizer_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+        },
+        "prompt_schema_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+        }
+      },
+      "required": [
+        "family",
+        "revision",
+        "nemo_sha256",
+        "tokenizer_hash",
+        "prompt_schema_hash"
+      ],
+      "additionalProperties": false
+    },
+    "runtime": {
+      "type": "object",
+      "properties": {
+        "nemo": {
+          "type": "string",
+          "minLength": 1
+        },
+        "python": {
+          "type": "string",
+          "minLength": 1
+        },
+        "torch": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cuda": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cudnn": {
+          "type": "string",
+          "minLength": 1
+        },
+        "lightning": {
+          "type": "string",
+          "minLength": 1
+        },
+        "lhotse": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sentencepiece": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ffmpeg_build": {
+          "type": "string",
+          "minLength": 1
+        },
+        "soxr_build": {
+          "type": "string",
+          "minLength": 1
+        },
+        "container_digest": {
+          "type": "string",
+          "minLength": 1
+        },
+        "shim_commit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "allow_untested": {
+          "const": false
+        }
+      },
+      "required": [
+        "nemo",
+        "python",
+        "torch",
+        "cuda",
+        "cudnn",
+        "lightning",
+        "lhotse",
+        "sentencepiece",
+        "ffmpeg_build",
+        "soxr_build",
+        "container_digest",
+        "shim_commit",
+        "allow_untested"
+      ],
+      "additionalProperties": false
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "attestation_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+        },
+        "attestation_status": {
+          "enum": [
+            "PASS",
+            "UNVERIFIED"
+          ]
+        },
+        "dataset_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+        },
+        "train_manifest_hashes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+          },
+          "minItems": 1
+        },
+        "dev_manifest_hashes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+          }
+        }
+      },
+      "required": [
+        "attestation_sha256",
+        "attestation_status",
+        "dataset_hash",
+        "train_manifest_hashes"
+      ],
+      "additionalProperties": false
+    },
+    "regime": {
+      "enum": [
+        "adapter_linear",
+        "decoder_only",
+        "encoder_frozen",
+        "full_ft",
+        "adapter_lang_gated",
+        "heads_only",
+        "encoder_top_n"
+      ]
+    },
+    "recipe_status": {
+      "const": "starting_default"
+    },
+    "output_modes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "native",
+          "itn",
+          "romanized"
+        ]
+      },
+      "uniqueItems": true,
+      "minItems": 1
+    },
+    "flex_modes_unverified": {
+      "type": "boolean"
+    },
+    "checkpoints": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024,
+            "pattern": "^(?![/\\\\])(?![A-Za-z]:)(?!.*(^|/)\\.\\.(/|$))[^\\x00-\\x1f\\x7f\\\\]+(?![\\s\\S])"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+          },
+          "step": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "path",
+          "sha256",
+          "step"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "resolved_config_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+    }
+  },
+  "required": [
+    "schema_version",
+    "contract_version",
+    "contracts_dependency",
+    "contracts_sha256",
+    "run_id",
+    "created_at",
+    "model",
+    "runtime",
+    "data",
+    "regime",
+    "recipe_status",
+    "output_modes",
+    "flex_modes_unverified"
+  ],
+  "additionalProperties": false
+}

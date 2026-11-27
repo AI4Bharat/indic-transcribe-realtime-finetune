@@ -1,0 +1,55 @@
+{
+  "audio_content_root": "4813494d137e1631bba301d5acab6e7bb7aa74ce1185d456565ef51d737677b2",
+  "contract_version": "itcontracts/1.0",
+  "contracts_dependency": "indic-transcribe-contracts==1.0.4",
+  "contracts_sha256": "ba59926159d2aa256eb8739b8da7e2b574b960e1202c6d624cbe981cef996c91",
+  "created_at": "2026-01-01T00:00:00Z",
+  "created_by": "indic-transcribe-data/1.0.0",
+  "dataset_hash": "f9c7af7ebcbf098b9f5f37361d1b168bb2e5b98d930ceef0f055377a8c94db61",
+  "feature_model_hashes": {
+    "vad": "4610c229a70a8fcb538134ac71982d549674b8d49ae00352d0ac8575ffa09a25"
+  },
+  "health_score": {
+    "advisory_only": true,
+    "value": 91.0
+  },
+  "invariants": {
+    "attestation_fresh": true,
+    "audio_16k_mono": true,
+    "audio_finite_nonzero": true,
+    "audio_present_and_decodable": true,
+    "duration_within_hard_bounds": true,
+    "exact_dedup_cross_split": true,
+    "mode_tuples_valid": true,
+    "native_digits_clean": true,
+    "no_duplicate_ids": true,
+    "no_split_leakage": true,
+    "schema_valid": true,
+    "script_mode_consistent": true,
+    "shard_counts_match": true,
+    "split_metadata_complete": true,
+    "targets_nonempty_no_banned_tokens": true,
+    "tokenizer_fingerprint_matches": true,
+    "tokenizer_zero_unk": true
+  },
+  "minimum_finetune_version": "1.0.0",
+  "model_family": "flex",
+  "model_prompt_schema_hash": "cf07194ee232eb531e15f690000d19846dea69cf05504782658afcfacb9228a2",
+  "qa_code_commit": "0123456789abcdef0123456789abcdef01234567",
+  "qa_config_hash": "3f3ef786b34d6dd716e1812c8b74a7a0e1f05aa5f3230588f6f5bcd00c6c8392",
+  "schema_version": "itdb.attestation/v1.0",
+  "split_manifest_hashes": {
+    "dev": "ef260e9aa3c673af240d17a2660480361a8e081d1ffeca2a5ed0e3219fc18567",
+    "test": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+    "train": "116f54c41d0405dbb10e7b04ebc31e262a5b8c85c1233fcf36eaee344d91ae58"
+  },
+  "status": "PASS",
+  "tokenizer_hash": "1a7674eb4ee78df7e1ac439a93c3fa8e3c945784d4dec9fd8e3011738b2f1d62",
+  "warning_budgets": {
+    "clipping": {
+      "budget": 0.01,
+      "observed": 0.002,
+      "within": true
+    }
+  }
+}

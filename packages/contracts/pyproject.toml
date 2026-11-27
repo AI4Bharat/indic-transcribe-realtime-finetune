@@ -1,0 +1,29 @@
+[build-system]
+requires = ["hatchling>=1.21"]
+build-backend = "hatchling.build"
+
+[project]
+name = "indic-transcribe-contracts"
+version = "1.0.4"
+description = "Shared contracts for the indic-transcribe data and fine-tuning repositories: language registries, prompt tuples, tokenizer lock, JSON Schemas and validators."
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "Apache-2.0" }
+dependencies = ["jsonschema>=4.18", "pyyaml>=6.0"]
+
+[project.optional-dependencies]
+hub = ["huggingface_hub>=0.24", "filelock"]   # `itf fetch-model` / tokenizer-from-model (lazy import)
+tokenizer = ["sentencepiece>=0.2.0"]
+test = ["pytest>=8", "sentencepiece>=0.2.0"]
+
+[project.scripts]
+itcontracts = "indic_transcribe_contracts.cli:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "README.md", "LICENSE", "NOTICE", "pyproject.toml"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/indic_transcribe_contracts"]

@@ -1,0 +1,54 @@
+{
+  "checks": [
+    {
+      "check_id": "audio.decode",
+      "learned": false,
+      "status": "pass",
+      "tier": "T1"
+    },
+    {
+      "check_id": "audio.clipping",
+      "learned": false,
+      "reason_code": "hard_clipping_warn",
+      "status": "warn",
+      "threshold": 0.0001,
+      "tier": "T1",
+      "value": 0.0002
+    },
+    {
+      "check_id": "lid.audio",
+      "learned": true,
+      "reason_code": "lid_mismatch_review",
+      "status": "review",
+      "tier": "T2",
+      "value": 0.41
+    },
+    {
+      "check_id": "vad.silero",
+      "detail": "T2 sampling not selected",
+      "learned": false,
+      "status": "skip",
+      "tier": "T2"
+    }
+  ],
+  "contract_version": "itcontracts/1.0",
+  "decision": "review",
+  "health_score": {
+    "advisory_only": true,
+    "value": 88.0
+  },
+  "learned_metrics": {
+    "calibrated": false,
+    "metrics": {
+      "lid_confidence": 0.41
+    }
+  },
+  "qa_code_commit": "0123456789abcdef0123456789abcdef01234567",
+  "qa_config_hash": "3f3ef786b34d6dd716e1812c8b74a7a0e1f05aa5f3230588f6f5bcd00c6c8392",
+  "reason_codes": [
+    "hard_clipping_warn",
+    "lid_mismatch_review"
+  ],
+  "schema_version": "itdb.qa/v1.0",
+  "segment_id": "seg-hi-0001"
+}

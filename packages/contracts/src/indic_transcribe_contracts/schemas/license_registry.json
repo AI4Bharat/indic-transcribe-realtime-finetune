@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:indic-transcribe:schema:license-registry:1.0",
+  "title": "Licence registry",
+  "x-contract-version": "itcontracts/1.0",
+  "x-schema-version": "itcontracts.license-registry/v1.0",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "itcontracts.license-registry/v1.0"
+    },
+    "contract_version": {
+      "const": "itcontracts/1.0"
+    },
+    "policy": {
+      "const": "allowlist_only"
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "artifact_kind": {
+            "enum": [
+              "dependency",
+              "model",
+              "dataset",
+              "tool"
+            ]
+          },
+          "artifact_name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "artifact_version": {
+            "type": "string",
+            "minLength": 1
+          },
+          "artifact_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+          },
+          "license_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "license_text_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+          },
+          "upstream_revision": {
+            "type": "string",
+            "minLength": 1
+          },
+          "attribution": {
+            "type": "string",
+            "minLength": 1
+          },
+          "redistribution": {
+            "enum": [
+              "allowed",
+              "restricted",
+              "forbidden"
+            ]
+          },
+          "notice_required": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "artifact_kind",
+          "artifact_name",
+          "artifact_version",
+          "artifact_digest",
+          "license_id",
+          "license_text_sha256",
+          "upstream_revision",
+          "attribution",
+          "redistribution",
+          "notice_required"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "contract_version",
+    "policy",
+    "entries"
+  ],
+  "additionalProperties": false
+}

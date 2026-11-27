@@ -1,0 +1,32 @@
+# Exact versions of the environment this release was verified in (CPython 3.13 locally, 3.12 on the cluster node: same
+# resolver results for these pins). Python >= 3.12 is required: numpy 2.5.5 and scipy 1.18.1 need >= 3.12, pyarrow 26.0.1 and
+# regex 2026.11.19 need >= 3.11, so this pin set cannot resolve on 3.10 or 3.11. Install with:  pip install -c constraints.txt -e packages/contracts -e packages/data
+# Output bytes (FLAC/PCM hashes) depend on soxr, libsndfile (via soundfile) and numpy: keep these pinned. A hashed lock is
+# produced at release time with `pip-compile --generate-hashes` in the release container (see Dockerfile; digest pending).
+indic-transcribe-contracts==1.0.4
+numpy==2.5.5
+pyarrow==26.0.1
+soundfile==0.14.0
+soxr==1.1.0
+pyloudnorm==0.2.0
+webrtcvad-wheels==2.0.14.post1
+regex==2026.11.19
+scipy==1.18.1
+pydantic==2.14.3
+pydantic_core==2.50.4
+PyYAML==6.0.3
+Jinja2==3.1.6
+MarkupSafe==3.0.3
+lhotse==1.33.0
+sentencepiece==0.2.3
+jsonschema==4.26.0
+urllib3==2.8.0
+
+# NeMo runtime (verified NeMo 3.0.0 build on Python 3.12). Constraints only apply to packages that something installs, so
+# these add no dependency to the CPU-only install. They stop the resolver from backtracking tensorboard to an old release
+# (seen: 2.4.1 after pip skipped the tensorboard-data-server index page) while protobuf stays 7.x, which fails at import
+# time with "TypeError: Descriptors cannot be created directly". tensorboard 2.21.0 requires protobuf>=6.31.1,<8.
+tensorboard==2.21.0
+tensorboard-data-server==0.7.2
+protobuf==7.36.2
+grpcio==1.85.4

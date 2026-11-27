@@ -1,0 +1,751 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:indic-transcribe:schema:gate-attestation:1.0",
+  "title": "Data gate attestation",
+  "x-contract-version": "itcontracts/1.0",
+  "x-schema-version": "itdb.attestation/v1.0",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "itdb.attestation/v1.0"
+    },
+    "contract_version": {
+      "const": "itcontracts/1.0"
+    },
+    "status": {
+      "enum": [
+        "PASS",
+        "FAIL",
+        "UNVERIFIED"
+      ]
+    },
+    "model_family": {
+      "enum": [
+        "core",
+        "flex",
+        "realtime"
+      ]
+    },
+    "dataset_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+    },
+    "split_manifest_hashes": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "enum": [
+          "train",
+          "dev",
+          "test"
+        ]
+      },
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+      }
+    },
+    "audio_content_root": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+    },
+    "tokenizer_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+    },
+    "model_prompt_schema_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+    },
+    "qa_config_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+    },
+    "qa_code_commit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{7,40}(?![\\s\\S])"
+    },
+    "feature_model_hashes": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+      }
+    },
+    "invariants": {
+      "type": "object",
+      "properties": {
+        "schema_valid": {
+          "type": "boolean"
+        },
+        "no_duplicate_ids": {
+          "type": "boolean"
+        },
+        "audio_present_and_decodable": {
+          "type": "boolean"
+        },
+        "audio_finite_nonzero": {
+          "type": "boolean"
+        },
+        "audio_16k_mono": {
+          "type": "boolean"
+        },
+        "duration_within_hard_bounds": {
+          "type": "boolean"
+        },
+        "targets_nonempty_no_banned_tokens": {
+          "type": "boolean"
+        },
+        "mode_tuples_valid": {
+          "type": "boolean"
+        },
+        "native_digits_clean": {
+          "type": "boolean"
+        },
+        "tokenizer_zero_unk": {
+          "type": "boolean"
+        },
+        "tokenizer_fingerprint_matches": {
+          "type": "boolean"
+        },
+        "script_mode_consistent": {
+          "type": "boolean"
+        },
+        "exact_dedup_cross_split": {
+          "type": "boolean"
+        },
+        "split_metadata_complete": {
+          "type": "boolean"
+        },
+        "no_split_leakage": {
+          "type": "boolean"
+        },
+        "shard_counts_match": {
+          "type": "boolean"
+        },
+        "attestation_fresh": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "schema_valid",
+        "no_duplicate_ids",
+        "audio_present_and_decodable",
+        "audio_finite_nonzero",
+        "audio_16k_mono",
+        "duration_within_hard_bounds",
+        "targets_nonempty_no_banned_tokens",
+        "mode_tuples_valid",
+        "native_digits_clean",
+        "tokenizer_zero_unk",
+        "tokenizer_fingerprint_matches",
+        "script_mode_consistent",
+        "exact_dedup_cross_split",
+        "split_metadata_complete",
+        "no_split_leakage",
+        "shard_counts_match",
+        "attestation_fresh"
+      ],
+      "additionalProperties": false
+    },
+    "warning_budgets": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "budget": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "observed": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "within": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "budget",
+          "observed",
+          "within"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "health_score": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "advisory_only": {
+          "const": true
+        }
+      },
+      "required": [
+        "value",
+        "advisory_only"
+      ],
+      "additionalProperties": false
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})(?![\\s\\S])"
+    },
+    "created_by": {
+      "type": "string",
+      "minLength": 1
+    },
+    "minimum_finetune_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+([.\\-+][0-9A-Za-z.\\-+]+)?(?![\\s\\S])"
+    },
+    "contracts_dependency": {
+      "const": "indic-transcribe-contracts==1.0.4"
+    },
+    "contracts_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+    },
+    "pack_index_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+    },
+    "artifact_closure_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+    },
+    "final_json_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+    },
+    "export_profile": {
+      "enum": [
+        "internal",
+        "public"
+      ]
+    },
+    "unk_rates": {
+      "type": "object",
+      "propertyNames": {
+        "enum": [
+          "as",
+          "bn",
+          "brx",
+          "doi",
+          "gu",
+          "hi",
+          "kn",
+          "ks",
+          "kok",
+          "mai",
+          "ml",
+          "mni",
+          "mr",
+          "ne",
+          "or",
+          "pa",
+          "sa",
+          "sat",
+          "sd",
+          "ta",
+          "te",
+          "ur",
+          "en",
+          "bho",
+          "bhb",
+          "hne",
+          "bgc"
+        ]
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "rows_with_unk": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "row_rate": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "tokens": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "unk_tokens": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "token_rate": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "required": [
+          "rows",
+          "rows_with_unk",
+          "row_rate",
+          "tokens",
+          "unk_tokens",
+          "token_rate"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "survival": {
+      "type": "object",
+      "properties": {
+        "max_quarantine_fraction": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "min_rows": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "languages": {
+          "type": "object",
+          "propertyNames": {
+            "enum": [
+              "as",
+              "bn",
+              "brx",
+              "doi",
+              "gu",
+              "hi",
+              "kn",
+              "ks",
+              "kok",
+              "mai",
+              "ml",
+              "mni",
+              "mr",
+              "ne",
+              "or",
+              "pa",
+              "sa",
+              "sat",
+              "sd",
+              "ta",
+              "te",
+              "ur",
+              "en",
+              "bho",
+              "bhb",
+              "hne",
+              "bgc"
+            ]
+          },
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "rows": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "quarantined": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "rate": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "judged": {
+                "type": "boolean"
+              },
+              "within": {
+                "type": "boolean"
+              },
+              "top_reasons": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "alignment_low_confidence",
+                        "alignment_low_coverage",
+                        "alignment_unregistered_aligner",
+                        "ambiguous_apostrophe",
+                        "annotation_markup",
+                        "attestation_missing",
+                        "attestation_not_pass",
+                        "attestation_stale",
+                        "audio_decode_failure",
+                        "audio_level_review",
+                        "audio_level_warn",
+                        "audio_missing",
+                        "audio_nonfinite",
+                        "audio_not_mono",
+                        "audio_peak_warn",
+                        "audio_wrong_sample_rate",
+                        "audio_zero",
+                        "bandwidth_narrow_warn",
+                        "banned_token",
+                        "bit_depth_warn",
+                        "boundary_silence_quarantine",
+                        "boundary_silence_warn",
+                        "channel_policy_review",
+                        "clipping_run_fail",
+                        "contract_version_mismatch",
+                        "ctc_infeasible",
+                        "ctc_infeasible_warn",
+                        "dc_offset_quarantine",
+                        "dc_offset_warn",
+                        "duplicate_id",
+                        "duration_above_absolute_max",
+                        "duration_above_hard_max",
+                        "duration_below_soft_min",
+                        "duration_below_structural_min",
+                        "duration_mismatch",
+                        "duration_outside_ideal",
+                        "empty_target",
+                        "exact_cross_split_duplicate",
+                        "flex_itn_native_content_review",
+                        "flex_itn_native_content_warn",
+                        "flex_itn_native_length_review",
+                        "flex_itn_native_length_warn",
+                        "flex_itn_romanized_content_review",
+                        "flex_itn_romanized_content_warn",
+                        "flex_number_mismatch_review",
+                        "flex_romanized_native_length_review",
+                        "flex_romanized_native_length_warn",
+                        "hard_clipping_quarantine",
+                        "hard_clipping_warn",
+                        "invalid_mode",
+                        "lang_mismatch",
+                        "language_unsupported_for_model",
+                        "latin_in_native_target",
+                        "learned_metric_review",
+                        "license_unregistered",
+                        "lid_mismatch_review",
+                        "mode_tuple_invalid",
+                        "mode_unsupported_for_model",
+                        "native_residual_digit",
+                        "native_source_digit_review",
+                        "near_duplicate_review",
+                        "normalizer_not_idempotent",
+                        "not_nfc",
+                        "parent_split_leakage",
+                        "provenance_missing",
+                        "pseudo_label_in_eval_split",
+                        "punctuation_in_realtime_target",
+                        "rate_review",
+                        "rate_warn",
+                        "recording_split_leakage",
+                        "redacted_token",
+                        "rupee_sign_review",
+                        "schema_invalid",
+                        "script_mismatch_hard",
+                        "script_purity_quarantine",
+                        "script_purity_warn",
+                        "shar_manifest_conflict",
+                        "shard_count_mismatch",
+                        "shard_over_cap",
+                        "snr_low_warn",
+                        "source_rate_warn",
+                        "speaker_split_leakage",
+                        "speech_ratio_low_quarantine",
+                        "speech_ratio_low_warn",
+                        "survival_below_threshold",
+                        "symbol_needs_verbalisation",
+                        "target_untrusted_derivation",
+                        "teacher_cer_review",
+                        "teacher_cer_warn",
+                        "teacher_wer_review",
+                        "teacher_wer_warn",
+                        "text_join_control_removed",
+                        "text_join_control_unrepresentable",
+                        "token_length_exceeded",
+                        "tokenizer_lang_token_missing",
+                        "tokenizer_mismatch",
+                        "tokenizer_roundtrip_failed",
+                        "tokenizer_unk",
+                        "tokenizer_vocab_size_mismatch",
+                        "transliteration_rejected",
+                        "unexpected_control_chars",
+                        "unexpected_script_run",
+                        "unregistered_target",
+                        "upsampled_telephony_warn"
+                      ]
+                    },
+                    "rows": {
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "rows"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "rows",
+              "quarantined",
+              "rate",
+              "judged",
+              "within",
+              "top_reasons"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "pooled": {
+          "type": "object",
+          "properties": {
+            "rows": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "quarantined": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "rate": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "judged": {
+              "type": "boolean"
+            },
+            "within": {
+              "type": "boolean"
+            },
+            "top_reasons": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "enum": [
+                      "alignment_low_confidence",
+                      "alignment_low_coverage",
+                      "alignment_unregistered_aligner",
+                      "ambiguous_apostrophe",
+                      "annotation_markup",
+                      "attestation_missing",
+                      "attestation_not_pass",
+                      "attestation_stale",
+                      "audio_decode_failure",
+                      "audio_level_review",
+                      "audio_level_warn",
+                      "audio_missing",
+                      "audio_nonfinite",
+                      "audio_not_mono",
+                      "audio_peak_warn",
+                      "audio_wrong_sample_rate",
+                      "audio_zero",
+                      "bandwidth_narrow_warn",
+                      "banned_token",
+                      "bit_depth_warn",
+                      "boundary_silence_quarantine",
+                      "boundary_silence_warn",
+                      "channel_policy_review",
+                      "clipping_run_fail",
+                      "contract_version_mismatch",
+                      "ctc_infeasible",
+                      "ctc_infeasible_warn",
+                      "dc_offset_quarantine",
+                      "dc_offset_warn",
+                      "duplicate_id",
+                      "duration_above_absolute_max",
+                      "duration_above_hard_max",
+                      "duration_below_soft_min",
+                      "duration_below_structural_min",
+                      "duration_mismatch",
+                      "duration_outside_ideal",
+                      "empty_target",
+                      "exact_cross_split_duplicate",
+                      "flex_itn_native_content_review",
+                      "flex_itn_native_content_warn",
+                      "flex_itn_native_length_review",
+                      "flex_itn_native_length_warn",
+                      "flex_itn_romanized_content_review",
+                      "flex_itn_romanized_content_warn",
+                      "flex_number_mismatch_review",
+                      "flex_romanized_native_length_review",
+                      "flex_romanized_native_length_warn",
+                      "hard_clipping_quarantine",
+                      "hard_clipping_warn",
+                      "invalid_mode",
+                      "lang_mismatch",
+                      "language_unsupported_for_model",
+                      "latin_in_native_target",
+                      "learned_metric_review",
+                      "license_unregistered",
+                      "lid_mismatch_review",
+                      "mode_tuple_invalid",
+                      "mode_unsupported_for_model",
+                      "native_residual_digit",
+                      "native_source_digit_review",
+                      "near_duplicate_review",
+                      "normalizer_not_idempotent",
+                      "not_nfc",
+                      "parent_split_leakage",
+                      "provenance_missing",
+                      "pseudo_label_in_eval_split",
+                      "punctuation_in_realtime_target",
+                      "rate_review",
+                      "rate_warn",
+                      "recording_split_leakage",
+                      "redacted_token",
+                      "rupee_sign_review",
+                      "schema_invalid",
+                      "script_mismatch_hard",
+                      "script_purity_quarantine",
+                      "script_purity_warn",
+                      "shar_manifest_conflict",
+                      "shard_count_mismatch",
+                      "shard_over_cap",
+                      "snr_low_warn",
+                      "source_rate_warn",
+                      "speaker_split_leakage",
+                      "speech_ratio_low_quarantine",
+                      "speech_ratio_low_warn",
+                      "survival_below_threshold",
+                      "symbol_needs_verbalisation",
+                      "target_untrusted_derivation",
+                      "teacher_cer_review",
+                      "teacher_cer_warn",
+                      "teacher_wer_review",
+                      "teacher_wer_warn",
+                      "text_join_control_removed",
+                      "text_join_control_unrepresentable",
+                      "token_length_exceeded",
+                      "tokenizer_lang_token_missing",
+                      "tokenizer_mismatch",
+                      "tokenizer_roundtrip_failed",
+                      "tokenizer_unk",
+                      "tokenizer_vocab_size_mismatch",
+                      "transliteration_rejected",
+                      "unexpected_control_chars",
+                      "unexpected_script_run",
+                      "unregistered_target",
+                      "upsampled_telephony_warn"
+                    ]
+                  },
+                  "rows": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "required": [
+                  "code",
+                  "rows"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "rows",
+            "quarantined",
+            "rate",
+            "judged",
+            "within",
+            "top_reasons"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "max_quarantine_fraction",
+        "min_rows",
+        "languages",
+        "pooled"
+      ],
+      "additionalProperties": false
+    },
+    "normalizer_revision": {
+      "type": "string",
+      "minLength": 1
+    },
+    "transliteration_version": {
+      "type": "string"
+    },
+    "transliteration_provenance_sha256": {
+      "type": "string",
+      "pattern": "^([0-9a-f]{64})?(?![\\s\\S])"
+    },
+    "text_policy": {
+      "type": "object",
+      "properties": {
+        "zwnj": {
+          "enum": [
+            "quarantine",
+            "delete"
+          ]
+        },
+        "ctc_infeasible": {
+          "enum": [
+            "quarantine",
+            "warn"
+          ]
+        },
+        "zwnj_deleted_rows": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "ctc_infeasible_warned_rows": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "zwnj",
+        "ctc_infeasible",
+        "zwnj_deleted_rows",
+        "ctc_infeasible_warned_rows"
+      ],
+      "additionalProperties": false
+    },
+    "transliterated_rows": {
+      "type": "integer",
+      "minimum": 0
+    }
+  },
+  "required": [
+    "schema_version",
+    "contract_version",
+    "status",
+    "model_family",
+    "dataset_hash",
+    "split_manifest_hashes",
+    "audio_content_root",
+    "tokenizer_hash",
+    "model_prompt_schema_hash",
+    "qa_config_hash",
+    "qa_code_commit",
+    "feature_model_hashes",
+    "invariants",
+    "warning_budgets",
+    "created_at",
+    "created_by",
+    "minimum_finetune_version",
+    "contracts_dependency",
+    "contracts_sha256"
+  ],
+  "additionalProperties": false
+}

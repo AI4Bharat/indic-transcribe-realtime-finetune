@@ -1,0 +1,166 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:indic-transcribe:schema:realtime-manifest-row:1.0",
+  "title": "NeMo realtime (prompt-index RNNT/CTC) training manifest row",
+  "x-contract-version": "itcontracts/1.0",
+  "x-schema-version": "itdb.nemo-rnnt-prompt/v1.0",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:\\-]{0,255}(?![\\s\\S])"
+    },
+    "schema_version": {
+      "const": "itdb.nemo-rnnt-prompt/v1.0"
+    },
+    "audio_filepath": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024,
+      "pattern": "^(?![/\\\\])(?![A-Za-z]:)(?!.*(^|/)\\.\\.(/|$))[^\\x00-\\x1f\\x7f\\\\]+(?![\\s\\S])"
+    },
+    "duration": {
+      "type": "number",
+      "minimum": 0.3,
+      "maximum": 40.0
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "lang": {
+      "type": "string",
+      "enum": [
+        "as",
+        "bn",
+        "brx",
+        "doi",
+        "gu",
+        "hi",
+        "kn",
+        "ks",
+        "kok",
+        "mai",
+        "ml",
+        "mni",
+        "mr",
+        "ne",
+        "or",
+        "pa",
+        "sa",
+        "sat",
+        "sd",
+        "ta",
+        "te",
+        "ur",
+        "en",
+        "bho",
+        "bhb",
+        "hne",
+        "bgc"
+      ]
+    },
+    "source_lang": {
+      "type": "string",
+      "enum": [
+        "as",
+        "bn",
+        "brx",
+        "doi",
+        "gu",
+        "hi",
+        "kn",
+        "ks",
+        "kok",
+        "mai",
+        "ml",
+        "mni",
+        "mr",
+        "ne",
+        "or",
+        "pa",
+        "sa",
+        "sat",
+        "sd",
+        "ta",
+        "te",
+        "ur",
+        "en",
+        "bho",
+        "bhb",
+        "hne",
+        "bgc"
+      ]
+    },
+    "target_lang": {
+      "type": "string",
+      "enum": [
+        "as",
+        "bn",
+        "brx",
+        "doi",
+        "gu",
+        "hi",
+        "kn",
+        "ks",
+        "kok",
+        "mai",
+        "ml",
+        "mni",
+        "mr",
+        "ne",
+        "or",
+        "pa",
+        "sa",
+        "sat",
+        "sd",
+        "ta",
+        "te",
+        "ur",
+        "en",
+        "bho",
+        "bhb",
+        "hne",
+        "bgc"
+      ]
+    },
+    "taskname": {
+      "const": "asr"
+    },
+    "shard_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:\\-]{0,255}(?![\\s\\S])"
+        },
+        {
+          "type": "integer",
+          "minimum": 0
+        }
+      ]
+    },
+    "segment_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:\\-]{0,255}(?![\\s\\S])"
+    },
+    "provenance_ref": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "required": [
+    "id",
+    "schema_version",
+    "audio_filepath",
+    "duration",
+    "text",
+    "lang",
+    "source_lang",
+    "target_lang",
+    "taskname",
+    "shard_id",
+    "segment_id",
+    "provenance_ref"
+  ],
+  "additionalProperties": false
+}

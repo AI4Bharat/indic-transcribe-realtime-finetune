@@ -1,0 +1,72 @@
+{
+  "audio": {
+    "canonical_pcm_sha256": "0747302d3e634b7e8e70be88b368c7350f5a863b79c11dfeab93c0bc5b01116c",
+    "channel": 0,
+    "channel_policy": "mono_passthrough",
+    "duration": 12.5,
+    "effective_bandwidth_hz": 8000.0,
+    "num_samples": 200000,
+    "original_codec": "wav",
+    "original_sample_rate": 16000,
+    "sample_rate": 16000,
+    "segment_pcm_sha256": "ea42cfa102bd7aac62b7cc8f323802129072eca6c96585421adc1c5ace46c1dd",
+    "source_object_sha256": "25a6634263c1b1f6fc4697a04e2b9904ea4b042a89af59dc93ec1f5d44848a26",
+    "start_sample": 0,
+    "uri": "audio/ab/cd/segment-0001.flac"
+  },
+  "contract_version": "itcontracts/1.0",
+  "example_id": "seg-hi-0001-native",
+  "grouping": {
+    "duplicate_cluster_id": "dup-0001",
+    "split": "train",
+    "split_group_id": "grp-0001"
+  },
+  "label": {
+    "kind": "human",
+    "reviewed": true
+  },
+  "language": {
+    "bcp47": "hi-Deva",
+    "script": "Deva",
+    "source_lang": "hi",
+    "target_lang": "hi"
+  },
+  "output_mode": "native",
+  "provenance": {
+    "contract_version": "itcontracts/1.0",
+    "created_by": "indic-transcribe-data/1.0.0",
+    "final_fingerprint": "2443630b4620165c8b173e7265e17526fe2787ae594364dd6d839ad58f2fc007",
+    "minimum_finetune_version": "1.0.0",
+    "provenance_ref": "prov-0001",
+    "stage_fingerprint": "c7ff6dcd94d7161eff5da0585684a8d16fb00090c0f38336d31950819e2f2003"
+  },
+  "quality": {
+    "decision": "pass",
+    "reason_codes": []
+  },
+  "recording_id": "rec-0001",
+  "schema_version": "itdb.canonical/v1.0",
+  "segment_id": "seg-hi-0001",
+  "source": {
+    "document_id": "doc-0001",
+    "license_id": "CC-BY-4.0",
+    "redistribution_allowed": true,
+    "source_id": "src-demo",
+    "source_record_id": "rec-anon-0001",
+    "speaker_id": "spk-0001"
+  },
+  "task": "asr",
+  "text": {
+    "canonical": "आज मौसम बहुत अच्छा है.",
+    "edit_trace_ref": "trace-0001",
+    "normalizer_revision": "nfc-v1",
+    "raw": "आज मौसम बहुत अच्छा है.",
+    "targets": {
+      "native": {
+        "derivation": "human",
+        "quality": "verified",
+        "text": "आज मौसम बहुत अच्छा है."
+      }
+    }
+  }
+}
