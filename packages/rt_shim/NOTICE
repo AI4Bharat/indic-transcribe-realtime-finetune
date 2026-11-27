@@ -1,0 +1,11 @@
+indic-transcribe-rt-shim
+Copyright 2026 the indic-transcribe-finetune authors.
+
+This package is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+It contains code derived from NVIDIA NeMo (https://github.com/NVIDIA/NeMo), Copyright (c) NVIDIA CORPORATION,
+licensed under the Apache License, Version 2.0, and from a NeMo 3.1.0 fork used to train the Indic-Transcribe
+Realtime model (same licence; the fork adds the per-language output vocabulary hooks). Files with derived code
+keep the NeMo licence header and name their origin; PROVENANCE.md lists them. Changes were made.
+
+Model weights are not part of this package and are not covered by its licence.
