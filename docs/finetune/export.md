@@ -24,6 +24,11 @@ Status: tested on CPU with synthetic torch checkpoints; **not yet run on a real 
 `--run-dir` is required (it pins revision, adapter spec, flags and publish state). With `--run-dir`, `--weights` must be a checkpoint in
 `RUN/checkpoints/` or an `itf average` output of that run (its `.average.json` names the run's `run_id` and the averaged file's sha256);
 any other file is exported but stamped `weights_external_unverified` (UNVERIFIED), because the run's provenance would not describe it.
+`--average-top-k [K]` (opt-in, needs `--run-dir`, not with `--weights`) exports the plain mean of the K (default 5) checkpoints of the run with
+the lowest monitored `val_wer`, the release practice: the average is written to `RUN/averaged/topK.ckpt` (with its `.average.json`, so the run's
+provenance stays) and the sources and its sha256 are recorded under `run.averaged_checkpoints` in `MODEL_PROVENANCE.json`. Without the flag
+the last checkpoint is exported, as before. Run `itf parity --source-weights RUN/averaged/topK.ckpt` on the result like on any export; the
+benefit of averaging over the best single checkpoint is not measured here.
 A bare checkpoint needs `--weights W --no-provenance`, which stamps the export UNVERIFIED. `--license-dir` defaults to the licence texts
 packaged with `itf` (`licenses/`); it overrides them, and anything not byte-identical to the approved texts leaves the export UNVERIFIED.
 

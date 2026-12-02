@@ -71,15 +71,22 @@ itf train --regime adapter_lang_gated --preset quickstart_24gb --model indic_tra
   `val_wer_avg` is the mean, so the 80 ms operating point takes part in checkpoint selection. This is a
   full-utterance decode under the chunked mask, a proxy: at 80 ms it differs from true streaming decoding, which is
   why the final evaluation is streaming.
-- **Optimizer.** AdamW with the release's betas, weight decay 0.001 and gradient clip 0.5; cosine schedule with
-  warmup instead of the release's Noam schedule. The release's Noam schedule gives no fine-tuning learning rate, so
-  `configs/realtime/recipe/` uses the Core/Flex values of the same tier for the analogous regime: 5e-5 for both
-  adapter regimes in the default `mid` tier (1e-4 `low`, 2e-5 `high`), the `decoder_only` values for `heads_only`,
-  the `encoder_frozen` values for `encoder_top_n` and the `full_ft` values for `full_ft`, except that `full_ft` in the
-  default `mid` tier is 5e-5, the default full fine-tune rate of the original Core/Flex training scripts. The realtime
-  model's own original training used a Noam schedule, so every one of these values, 5e-5 included, is carried over from
-  the Core/Flex scripts and is not validated for this model (`calibrated: false`). The one related measurement is on Core, not on this model: at 5e-5, `adapter_linear` did not move dev WER in
+- **Optimizer, `full_ft`: the training recipe that produced the released model; not a tuned optimum.** AdamW betas (0.9, 0.98),
+  weight decay 0.001, gradient clip 0.5, bf16-mixed, nothing frozen, FastEmit 0.005 and CTC weight 0.3 (from the released model), and
+  NeMo's `NoamAnnealing` schedule (inverse square root after warmup) with `optim.lr` as the PEAK rate, 1.5e-4, reached after 50 % of
+  `train.max_steps`, then decaying to `optim.sched.min_lr` 1e-6. The toolkit hands NeMo `lr * sqrt(d_model * warmup_steps)` so the
+  peak is exactly the stated value; `train.max_steps` is required (warmup is a share of it). The attention context is drawn uniformly
+  over the seven released lookaheads per batch, as in the release (that support already existed; nothing changed there). The recipe is
+  `calibrated: false`: no run here compared it with other settings, and its effect on held-out WER when fine-tuning on a small set
+  has not been measured. Weight decay 0.001 and clip 0.5 are global to this model, so every mode already used the release values; no
+  other mode changed.
+- **The other modes keep their learning rates, labelled inferred starting value, not measured.** `configs/realtime/recipe/` uses the Core/Flex
+  values of the same tier for the analogous regime: 5e-5 for both adapter regimes in the default `mid` tier (1e-4 `low`, 2e-5 `high`),
+  the `decoder_only` values for `heads_only` and the `encoder_frozen` values for `encoder_top_n`, on a cosine schedule with warmup.
+  None is validated for this model. The one related measurement is on Core, not on this model: at 5e-5, `adapter_linear` did not move dev WER in
   400 steps on a 38 h Kannada run (28.28 % to 28.30 %), most likely because that base model had already seen the data.
+- **Averaging.** `itf export --average-top-k [K]` (off by default) exports the plain mean of the K (default 5) checkpoints with the lowest
+  `val_wer_avg`, the release practice; see [export](export.md). Its benefit is not measured here.
 - **Presets** (24, 48, 80 GB) are unverified on those card sizes.
 - **Data sources**: a NeMo JSONL manifest or NeMo tarred shards. Rows need `audio_filepath`, `duration`, `text` and
   `target_lang`. Build them with the data builder (`docs/data/realtime_text.md`): targets are letters and spaces
@@ -199,7 +206,7 @@ two languages): it shows the plumbing works, not that a regime improves accuracy
 | Long streams | **Checked on one earlier tree and a small sample; small drift, gate kept.** Run on NeMo 3.1.0 with the code of an earlier build (not the final tree), Hindi and Tamil only, 10 training steps. Other languages and longer runs were not tested. A larger check (Hindi and Tamil DEV rows, 20 streams of at least 60 s per language, 3 seeds per variant, 10 training steps, references are the human transcripts) measured fine-tuned minus base on the same streams (null 0). Default regime, mean over seeds (spread): RNNT +0.59 pp (0.52) at the largest lookahead and +0.98 pp (0.57) at the smallest; CTC +1.24 (0.46) and +1.79 (0.32). With `realtime.train_target_rows=false` (adapters only): RNNT +0.15 (0.42) and +0.32 (1.04); CTC +0.84 (0.19) and +1.08 (0.30). Per-utterance WER moved by less than 0.4 pp in both. The +3.3 to +6.8 pp seen earlier on three streams did not reproduce. Training the output rows adds about 0.4 to 0.7 pp on long streams, which three seeds do not resolve from zero for RNNT; CTC drifts on long streams with adapters only too. The default stays `train_target_rows: true`; `itf certify` gates every run on its own long streams against the base |
 | Not verified at all | Tarred data and length bucketing on a GPU; the CI tokenizer job on GitHub Actions; `scripts/fetch_tokenizers.py` against the Hub; NeMo 3.1.0 on the final tree (its results above are from earlier code); the smokes are 2 steps each, so "only the expected tensors changed" says nothing about longer runs |
 | Any regime improves word error rate | **Not measured.** No fine-tune has been run to convergence with this toolkit |
-| Learning rates, step counts, memory presets | **Uncalibrated starting values** (every recipe says `calibrated: false`). Peak memory in the final-tree smokes on NeMo 3.0.0 (at most 16 cuts per batch, bf16, `quickstart_80gb` profile): 3.66 GB heads only, 5.57 GB top 4 encoder layers, 9.51 to 10.19 GB adapters, 16.11 GB full. The `quickstart_24gb` and 48 GB presets were not run, on a 24 GB card or any other |
+| Learning rates, step counts, memory presets | **Uncalibrated** (every recipe says `calibrated: false`): `full_ft` is the training recipe that produced the released model, not a tuned optimum; the other modes are inferred starting values, not measured. Peak memory in the final-tree smokes on NeMo 3.0.0 (at most 16 cuts per batch, bf16, `quickstart_80gb` profile): 3.66 GB heads only, 5.57 GB top 4 encoder layers, 9.51 to 10.19 GB adapters, 16.11 GB full. The `quickstart_24gb` and 48 GB presets were not run, on a 24 GB card or any other |
 | Emission-delay tolerances (80 ms median, 320 ms p90) and the long-stream margin | **Not calibrated** |
 | bf16 decoding accuracy | **Not scored**; evaluation is fp32 |
 | NeMo versions other than 3.0.0 and the 3.1.0 build checked | Refused by the overlay's source-hash check |
