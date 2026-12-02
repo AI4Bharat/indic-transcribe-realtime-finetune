@@ -12,6 +12,8 @@ tensors; the CPU tests use a pure-Python fake). Loading ``.ckpt`` files imports 
 from __future__ import annotations
 
 import json
+import math
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -181,3 +183,49 @@ def average_run(run_dir: str | Path, scores: dict[str, float], out_path: str | P
             "tokenizer_hash": tokenizer_hash, "prompt_schema_hash": prompt_schema_hash}
     Path(str(out_path) + ".average.json").write_text(json.dumps(meta, indent=2))
     return meta
+
+
+#: directory of a run's averaged weights (next to ``checkpoints/``; never read as a resume point)
+AVERAGED_DIR = "averaged"
+
+
+def checkpoint_scores(run_dir: str | Path, monitor: str = "val_wer_avg") -> dict[str, float]:
+    """Selection score of every checkpoint of a run, read from the file names the trainer wrote
+    (``<run>--val_wer_avg=0.2983-epoch=3-step=1200.ckpt``). ``*-last.ckpt`` carries no selection and is skipped, as in NeMo's
+    ``checkpoint_averaging.py``, which parses ``val_wer`` from the names the same way. A score that is not a finite number
+    (a guard-tripped or diverged checkpoint) is returned as ``inf`` and never selected."""
+    from .. import run_manifest as rm
+    d = Path(run_dir) / rm.FILES["checkpoints"]
+    pat = re.compile(rf"(?:^|-){re.escape(monitor)}=(nan|inf|[0-9][0-9.]*(?:e[+-]?[0-9]+)?)(?=-|\.ckpt)", re.I)
+    out = {}
+    for f in sorted(d.glob("*.ckpt")):
+        if f.name.endswith("-last.ckpt") or f.name == "last.ckpt":
+            continue
+        m = pat.search(f.name)
+        if not m:
+            continue
+        try:
+            v = float(m.group(1))
+        except ValueError:
+            continue
+        out[f.name] = v if math.isfinite(v) else float("inf")
+    if not out:
+        raise AveragingError(f"no checkpoint in {d} has {monitor}=<number> in its name (checkpoints there: "
+                             f"{sorted(x.name for x in d.glob('*.ckpt'))}); averaging needs the monitored scores")
+    return out
+
+
+def average_top_k(run_dir: str | Path, *, k: int = 5, monitor: str = "val_wer_avg", tokenizer_hash: str,
+                  prompt_schema_hash: str, min_step_separation: int = 0, **kw) -> tuple[Path, dict]:
+    """The release practice: the plain mean of the ``k`` checkpoints with the lowest monitored score (default 5), written to
+    ``<run>/averaged/top<k>.ckpt`` with its ``.average.json``. No minimum step separation by default (NeMo's script has none)."""
+    if k < 2:
+        raise AveragingError(f"averaging needs k >= 2, got {k}")
+    scores = checkpoint_scores(run_dir, monitor)
+    out = Path(run_dir) / AVERAGED_DIR / f"top{k}.ckpt"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    meta = average_run(run_dir, scores, out, k=k, min_step_separation=min_step_separation, tokenizer_hash=tokenizer_hash,
+                       prompt_schema_hash=prompt_schema_hash, **kw)
+    meta["monitor"] = monitor
+    Path(str(out) + ".average.json").write_text(json.dumps(meta, indent=2))
+    return out, meta

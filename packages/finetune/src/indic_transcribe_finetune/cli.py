@@ -433,6 +433,34 @@ def _foreign_weights(run_dir, weights) -> str | None:
     return f"{weights} is neither a checkpoint in {ck} nor an `itf average` output of this run"
 
 
+def _average_for_export(a, ctx) -> str:
+    """``itf export --average-top-k K``: average the K checkpoints of the run with the lowest monitored score (the release
+    practice, NeMo ``checkpoint_averaging`` semantics: plain mean of the weights) and export that instead of the last one."""
+    import yaml
+
+    from . import run_manifest as rm
+    from .checkpoints.average import average_top_k
+    from .errors import ConfigError
+    from .models.loader import inspect_nemo
+    if not a.run_dir or a.weights or a.no_provenance:
+        raise ConfigError("--average-top-k averages the checkpoints of a run: pass --run-dir, and neither --weights nor --no-provenance")
+    cf = Path(a.run_dir) / rm.FILES["config"]
+    cfg = (yaml.safe_load(cf.read_text()) if cf.is_file() else None) or {}
+    train = cfg.get("train") or {}
+    monitor = train.get("monitor") or "val_wer_avg"
+    if (train.get("monitor_mode") or "min") != "min":
+        raise ConfigError(f"--average-top-k picks the LOWEST monitored score; this run monitored {monitor} in mode {train.get('monitor_mode')!r}")
+    info = inspect_nemo(a.model, family=a.family)
+    out, meta = average_top_k(a.run_dir, k=a.average_top_k, monitor=monitor, min_step_separation=getattr(a, "average_min_step_separation", 0),
+                              tokenizer_hash=info.tokenizer_hash, prompt_schema_hash=info.prompt_schema_hash)
+    ctx["run"] = {**(ctx.get("run") or {}),
+                  "averaged_checkpoints": {"rule": f"plain mean of the {meta['k']} checkpoints with the lowest {monitor}",
+                                           "k": meta["k"], "monitor": monitor, "average_sha256": meta["sha256"],
+                                           "sources": meta["sources"]}}
+    print(f"averaged {meta['k']} checkpoints by lowest {monitor}: {[s['name'] for s in meta['sources']]}", file=sys.stderr)
+    return str(out)
+
+
 def cmd_export(a):
     from .errors import ConfigError
     from .export.api import export_model, run_context
@@ -454,11 +482,15 @@ def cmd_export(a):
     if a.format == "adapter" and not a.run_dir:
         print("warning: no run dir, so the regime is unknown: an adapter-only package reproduces the model only if nothing "
               "but the adapters was trained (`itf parity --kind adapter --source-weights ...` checks this)", file=sys.stderr)
-    weights = a.weights or ctx.get("weights")
+    avg_k = getattr(a, "average_top_k", None)
+    if avg_k is not None:
+        weights = _average_for_export(a, ctx)
+    else:
+        weights = a.weights or ctx.get("weights")
     if not weights:
         raise ConfigError("pass --weights, or --run-dir with a finished checkpoint in <run>/checkpoints/")
-    if a.run_dir and a.weights:
-        why = _foreign_weights(a.run_dir, a.weights)
+    if a.run_dir and (a.weights or avg_k is not None):
+        why = _foreign_weights(a.run_dir, a.weights or weights)
         if why:             # the run's provenance would otherwise be stamped on weights it never produced
             ctx["run"] = {**ctx["run"], "flags": sorted(set(ctx["run"].get("flags") or []) | {"weights_external_unverified"})}
             print(f"warning: {why}: the export is stamped weights_external_unverified (UNVERIFIED)", file=sys.stderr)
@@ -646,6 +678,11 @@ def main(argv=None) -> int:
     p.add_argument("--revision", default=None)
     p.add_argument("--license-dir", default=None, help="default: the licence texts packaged with itf (licenses/)")
     p.add_argument("--allow-missing-licenses", action="store_true")
+    p.add_argument("--average-top-k", type=int, nargs="?", const=5, default=None, metavar="K",
+                   help="opt-in: export the plain mean of the K (default 5) checkpoints of --run-dir with the lowest monitored "
+                        "val_wer, instead of the last checkpoint (the release practice; its benefit is not measured here). Off by default")
+    p.add_argument("--average-min-step-separation", type=int, default=0,
+                   help="with --average-top-k: minimum steps between averaged checkpoints (default 0: none, as in NeMo's script)")
     p.add_argument("--out", required=True)
     p.set_defaults(fn=cmd_export)
     p = sub.add_parser("parity", help="clean-process reload parity of an export")
