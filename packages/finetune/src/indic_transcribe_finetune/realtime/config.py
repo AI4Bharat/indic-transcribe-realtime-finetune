@@ -115,10 +115,8 @@ def compute_model_overrides(cfg: DictConfig, model_config: dict) -> dict:
     val.update({"use_lhotse": True, "sample_rate": int(model_config.get("sample_rate", 16000)), "lang_field": "target_lang",
                 "manifest_filepath": _plain(d.validation_manifest), "batch_size": int(cfg.realtime.validation_batch_size),
                 "shuffle": False, "num_workers": 2, "pin_memory": True, "use_start_end_token": True, "use_bucketing": False})
-    optim = {"name": cfg.optim.name, "lr": cfg.optim.lr, "betas": list(cfg.optim.betas), "eps": cfg.optim.eps,
-             "weight_decay": cfg.optim.weight_decay,
-             "sched": {"name": cfg.optim.sched.name, "warmup_ratio": cfg.optim.sched.warmup_ratio, "warmup_steps": None,
-                       "min_lr": cfg.optim.lr * cfg.optim.sched.min_lr_ratio, "max_steps": cfg.train.max_steps}}
+    from ..config.resolve import optimizer_overrides
+    optim = optimizer_overrides(cfg, d_model=((model_config.get("encoder") or {}).get("d_model") or R.ENCODER_D_MODEL))
     from ..config.resolve import _map_style
     if _map_style(train_ds):
         # Same rule as the Core/Flex runtime (config.resolve.compute_model_overrides, which explains the failure): a flat

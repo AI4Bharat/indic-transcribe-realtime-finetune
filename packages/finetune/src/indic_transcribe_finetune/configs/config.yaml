@@ -45,7 +45,9 @@ tokenizer:
 adapter: {enabled: false, dim: 128, norm: pre, dropout: 0.05, locations: [encoder, decoder]}
 lora: {enabled: false}
 optim: {name: adamw, lr: null, betas: [0.9, 0.98], eps: 1.0e-8, weight_decay: 0.01, grad_clip: 1.0,
-        sched: {name: CosineAnnealing, warmup_ratio: null, min_lr_ratio: 0.10}}
+        # min_lr (absolute, when set) wins over min_lr_ratio (fraction of the peak lr). name: CosineAnnealing | NoamAnnealing
+        # (NoamAnnealing: optim.lr is the PEAK rate, reached after warmup_ratio * max_steps steps; see docs/finetune/hyperparameters.md)
+        sched: {name: CosineAnnealing, warmup_ratio: null, min_lr_ratio: 0.10, min_lr: null}}
 train: {max_steps: null, max_epochs: null, val_check_interval: null,
         save_top_k: 5, monitor: val_wer_avg, monitor_mode: min,
         baseline_cell_wer: {},   # only with monitor: val_macro_wer; {"<lang>|<mode>": base WER fraction} for the regression guard

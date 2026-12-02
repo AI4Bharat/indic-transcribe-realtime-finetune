@@ -1,10 +1,11 @@
-# more than 100 h per language. UNCALIBRATED starting values (calibrated: false): no fine-tune of this model has been run to convergence.
-# The released realtime model was trained with AdamW + Noam (warm-up 40k steps), which gives no fine-tuning learning
-# rate, so these are the Core/Flex values of the same tier, by analogous regime: both adapter regimes take the
-# adapter_linear value, heads_only takes decoder_only, encoder_top_n takes encoder_frozen, full_ft takes full_ft.
+# Size tier: more than 100 h per language. UNCALIBRATED (calibrated: false).
+# full_ft: the training recipe that produced the released model; not a tuned optimum. Peak lr 1.5e-4 (Noam schedule, warmup half of
+#   max_steps, min lr 1e-6); the rest of the recipe is in regime/full_ft.yaml and base_model/realtime.yaml.
+# adapter_lang_gated, adapter_linear, heads_only, encoder_top_n: inferred starting values, not measured (the Core/Flex values of the same
+#   tier by analogous regime: both adapter regimes take adapter_linear, heads_only takes decoder_only, encoder_top_n takes encoder_frozen).
 recipe: {size_tier: high, calibrated: false}
 recipe_table:
-  lr: {adapter_lang_gated: 2.0e-5, adapter_linear: 2.0e-5, heads_only: 1.0e-5, encoder_top_n: 1.0e-5, full_ft: 1.0e-5}
+  lr: {adapter_lang_gated: 2.0e-5, adapter_linear: 2.0e-5, heads_only: 1.0e-5, encoder_top_n: 1.0e-5, full_ft: 1.5e-4}
   warmup_ratio: 0.03
   max_steps: 50000
   val_check_interval: 500

@@ -54,6 +54,23 @@ def _is_set(data, key) -> bool:
     return v is not None
 
 
+SCHEDULES = ("CosineAnnealing", "NoamAnnealing")
+
+
+def check_optimizer(cfg: DictConfig) -> None:
+    """optim.grad_clip is a non-negative number (0 = no gradient clipping); the schedule is one the toolkit builds."""
+    gc = cfg.optim.grad_clip
+    if isinstance(gc, bool) or not isinstance(gc, (int, float)) or gc < 0:
+        raise ConfigError(f"optim.grad_clip must be a number >= 0 (0 switches gradient clipping off); got {gc!r}")
+    if cfg.optim.sched.name not in SCHEDULES:
+        raise ConfigError(f"optim.sched.name {cfg.optim.sched.name!r} is not one of {list(SCHEDULES)}")
+    ml = cfg.optim.sched.get("min_lr")
+    if ml is not None and (isinstance(ml, bool) or not isinstance(ml, (int, float)) or ml < 0):
+        raise ConfigError(f"optim.sched.min_lr must be a number >= 0 or null; got {ml!r}")
+    if cfg.optim.sched.name == "NoamAnnealing" and not (cfg.train.max_steps and 0 < float(cfg.optim.sched.warmup_ratio or 0) < 1):
+        raise ConfigError("NoamAnnealing needs train.max_steps and optim.sched.warmup_ratio strictly between 0 and 1")
+
+
 def check_data_source(data: DictConfig) -> str:
     """Exactly one of manifest_filepath | tarred | shar_path | input_cfg (else ConfigError)."""
     set_ = [k for k in SOURCES if _is_set(data, k)]
@@ -189,5 +206,6 @@ def validate(cfg: DictConfig) -> dict:
         warnings.append(f"preset {cfg.preset.name} is unverified on real hardware (conservative start)")
     if cfg.optim.lr is None:
         raise ConfigError("optim.lr unresolved")
+    check_optimizer(cfg)
     check_batchnorm_stats(cfg)
     return {"data_source": src, "flags": flags, "warnings": warnings}

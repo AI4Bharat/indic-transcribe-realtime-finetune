@@ -38,6 +38,8 @@ DECODERS: tuple[str, ...] = ("rnnt", "ctc")
 #: loss settings of the released model, kept by every fine-tune regime
 FASTEMIT_LAMBDA = 0.005
 CTC_LOSS_WEIGHT = 0.3
+#: encoder width of the released model; NoamAnnealing needs it (used when the model config does not state it)
+ENCODER_D_MODEL = 1024
 
 #: sha256 of each language's SentencePiece model (``<hash>_tokenizer.model``) inside the released .nemo
 TOKENIZER_SHA256: dict[str, str] = {

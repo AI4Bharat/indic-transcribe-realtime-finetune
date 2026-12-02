@@ -50,23 +50,20 @@ def test_default_quickstart_regime_is_the_gated_one(tmp_path):
 
 
 def test_default_learning_rates_follow_the_lead_ruling_and_are_uncalibrated(tmp_path):
-    """Shipped default: 5e-5 for the default (mid) recipe of the adapter regimes and of full_ft (lead ruling: the value of
-    the original Core/Flex training scripts); every other realtime value is the Core/Flex value of its analogous regime in
-    the same tier; nothing is calibrated."""
+    """full_ft: peak 1.5e-4 in every tier (release recipe, Noam); every other realtime value is the Core/Flex value of its
+    analogous regime in the same tier (inferred starting values, not measured); nothing is calibrated."""
     import yaml
     from indic_transcribe_finetune.config.resolve import _cfg_dir
     CONFIG_ROOT = _cfg_dir()
     # the Core/Flex tables (as shipped in the Core/Flex recipes; compared with those files when they are present)
     core = {"low": {"lr": {"adapter_linear": 1e-4, "decoder_only": 5e-6, "encoder_frozen": 3e-6, "full_ft": 1e-6}, "warmup_ratio": 0.10},
-            "mid": {"lr": {"adapter_linear": 5e-5, "decoder_only": 1e-5, "encoder_frozen": 7e-6, "full_ft": 3e-6}, "warmup_ratio": 0.05},
+            "mid": {"lr": {"adapter_linear": 5e-5, "decoder_only": 1e-5, "encoder_frozen": 7e-6, "full_ft": 1e-5}, "warmup_ratio": 0.05},
             "high": {"lr": {"adapter_linear": 2e-5, "decoder_only": 1e-5, "encoder_frozen": 1e-5, "full_ft": 1e-5}, "warmup_ratio": 0.03}}
     for t, want in core.items():
         f = CONFIG_ROOT / "recipe" / f"{t}.yaml"
         if f.is_file():          # the single-model realtime repository does not ship the Core/Flex recipes
             got = yaml.safe_load(f.read_text())["recipe_table"]
-            # full_ft of the default tier follows the 5e-5 ruling on its own schedule; compare the rest
-            assert {k: v for k, v in got["lr"].items() if (t, k) != ("mid", "full_ft")} == \
-                {k: v for k, v in want["lr"].items() if (t, k) != ("mid", "full_ft")}
+            assert {k: v for k, v in got["lr"].items() if k != "full_ft"} == {k: v for k, v in want["lr"].items() if k != "full_ft"}
             assert got["warmup_ratio"] == want["warmup_ratio"]
     core = {t: {"recipe_table": v} for t, v in core.items()}
     analog = {"adapter_lang_gated": "adapter_linear", "adapter_linear": "adapter_linear", "heads_only": "decoder_only",
@@ -75,11 +72,10 @@ def test_default_learning_rates_follow_the_lead_ruling_and_are_uncalibrated(tmp_
         rt = yaml.safe_load((CONFIG_ROOT / "realtime" / "recipe" / f"{t}.yaml").read_text())
         assert rt["recipe"]["calibrated"] is False
         want = {r: core[t]["recipe_table"]["lr"][a] for r, a in analog.items()}
-        if t == "mid":
-            want["full_ft"] = 5e-5          # lead ruling, mirrored from the Core/Flex default full fine-tune rate
+        want["full_ft"] = 1.5e-4            # peak of the release recipe (Noam schedule), not the Core/Flex value
         assert rt["recipe_table"]["lr"] == want
         assert rt["recipe_table"]["warmup_ratio"] == core[t]["recipe_table"]["warmup_ratio"]
-    assert cfg_for(tmp_path).recipe.size_tier == "mid" and cfg_for(tmp_path).optim.lr == 5e-5
+    assert cfg_for(tmp_path).recipe.size_tier == "mid" and cfg_for(tmp_path).optim.lr == 5e-5      # default regime: adapter_lang_gated
 
 
 @pytest.mark.parametrize("sets,match", [
@@ -398,3 +394,84 @@ def test_frozen_fingerprint_sees_weight_decay_on_a_shared_tensor_and_not_guarded
     with torch.no_grad():
         m._full_joint_out.weight[0, 0] += 1e-4                          # an unguarded drift of another language's row
     assert RG.frozen_fingerprint(m, guard) != fp0
+
+
+# ---- full_ft: the training recipe that produced the released model (not a tuned optimum) -------------------------------
+
+def noam_lr(step, peak_cfg_lr, d_model, warmup, min_lr):
+    """NeMo NoamAnnealing, copied from its source as an independent oracle."""
+    step = max(1, step)
+    mult = d_model ** -0.5 * (min(step ** -0.5, step * warmup ** -1.5) if warmup > 0 else step ** -0.5)
+    out = peak_cfg_lr * mult
+    return max(out, min_lr) if step > warmup else out
+
+
+@pytest.mark.parametrize("tier", ["low", "mid", "high"])
+@pytest.mark.parametrize("preset", ["quickstart_24gb", "quickstart_48gb", "quickstart_80gb"])
+def test_realtime_full_ft_recipe_values(tmp_path, tier, preset):
+    cfg = load_config("realtime", "full_ft", preset, recipe=tier, sets=rt_sets(tmp_path))
+    o = cfg.optim
+    assert o.name == "adamw" and list(o.betas) == [0.9, 0.98] and o.weight_decay == pytest.approx(1e-3) and o.grad_clip == 0.5
+    assert o.lr == pytest.approx(1.5e-4) and cfg.recipe.calibrated is False
+    assert o.sched.name == "NoamAnnealing" and o.sched.warmup_ratio == 0.5 and o.sched.min_lr == pytest.approx(1e-6)
+    assert cfg.preset.precision == "bf16-mixed" and list(cfg.regime.trainable) == [".*"]
+    validate(cfg)
+
+
+def test_realtime_loss_settings_are_the_release_values():
+    assert R.FASTEMIT_LAMBDA == 0.005 and R.CTC_LOSS_WEIGHT == 0.3
+    assert [list(c) for c in R.ATT_CONTEXT_SIZES] == [[96, k] for k in (47, 23, 15, 7, 3, 1, 0)]
+
+
+def test_realtime_noam_schedule_peaks_at_half_of_max_steps_and_decays_inverse_sqrt(tmp_path):
+    cfg = load_config("realtime", "full_ft", "quickstart_80gb", sets=rt_sets(tmp_path, "train.max_steps=8000"))
+    ov = RC.compute_model_overrides(cfg, rt_config())["optim"]
+    s = ov["sched"]
+    assert s["name"] == "NoamAnnealing" and s["warmup_steps"] == 4000 and s["warmup_ratio"] is None and s["d_model"] == 1024
+    assert s["min_lr"] == pytest.approx(1e-6) and s["max_steps"] == 8000
+    cur = [noam_lr(t, ov["lr"], 1024, 4000, 1e-6) for t in range(0, 8001)]
+    assert max(cur) == pytest.approx(1.5e-4, rel=1e-12) and cur.index(max(cur)) == 4000          # peak = 1.5e-4 at 50%
+    assert cur[1] < cur[2000] < cur[3999] < cur[4000]                                                # linear warmup
+    assert cur[2000] == pytest.approx(1.5e-4 * 2000 / 4000, rel=1e-9)
+    for t in (4001, 5000, 8000):
+        assert cur[t] == pytest.approx(1.5e-4 * (4000 / t) ** 0.5, rel=1e-9)                       # inverse square root
+    assert cur[8000] > 1e-6
+
+
+def test_realtime_noam_floor_is_min_lr(tmp_path):
+    cfg = load_config("realtime", "full_ft", "quickstart_80gb", sets=rt_sets(tmp_path, "train.max_steps=100", "optim.lr=2e-6"))
+    ov = RC.compute_model_overrides(cfg, rt_config())["optim"]
+    assert noam_lr(100, ov["lr"], 1024, 50, 1e-6) == pytest.approx(2e-6 * 0.5 ** 0.5)       # still above the floor
+    assert noam_lr(10_000, ov["lr"], 1024, 50, 1e-6) == 1e-6
+
+
+def test_realtime_noam_needs_max_steps_and_other_regimes_stay_cosine(tmp_path):
+    cfg = load_config("realtime", "full_ft", "quickstart_80gb", sets=rt_sets(tmp_path, "train.max_steps=null", "train.max_epochs=3"))
+    with pytest.raises(ConfigError, match="max_steps"):
+        RC.compute_model_overrides(cfg, rt_config())
+    other = load_config("realtime", "heads_only", "quickstart_48gb", sets=rt_sets(tmp_path))
+    assert other.optim.sched.name == "CosineAnnealing" and other.optim.grad_clip == 0.5 and other.optim.weight_decay == pytest.approx(1e-3)
+    assert other.optim.lr == pytest.approx(1e-5)
+
+
+def test_realtime_clip_is_passed_to_the_trainer(tmp_path):
+    from indic_transcribe_finetune.train.run import trainer_kwargs
+    assert trainer_kwargs(cfg_for(tmp_path, "full_ft", "quickstart_80gb"))["gradient_clip_val"] == 0.5
+    assert trainer_kwargs(cfg_for(tmp_path, "full_ft", "quickstart_80gb", "optim.grad_clip=0"))["gradient_clip_val"] is None
+
+
+def test_realtime_noam_peak_below_the_floor_keeps_the_rate_at_most_the_peak(tmp_path):
+    cfg = load_config("realtime", "full_ft", "quickstart_80gb", sets=rt_sets(tmp_path, "train.max_steps=100", "optim.lr=1e-12"))
+    ov = RC.compute_model_overrides(cfg, rt_config())["optim"]
+    assert ov["sched"]["min_lr"] == pytest.approx(1e-12)
+    assert max(noam_lr(t, ov["lr"], 1024, 50, ov["sched"]["min_lr"]) for t in range(0, 20_000)) == pytest.approx(1e-12)
+
+
+def test_realtime_recipe_files_label_full_ft_as_the_release_recipe():
+    from indic_transcribe_finetune.config.resolve import _cfg_dir
+    root = _cfg_dir() / "realtime"
+    for f in [root / "regime" / "full_ft.yaml"] + [root / "recipe" / f"{t}.yaml" for t in ("low", "mid", "high")]:
+        text = f.read_text()
+        assert "not a tuned optimum" in text and "recipe that produced the released model" in text and "calibrated: false" in text, f
+        if f.parent.name == "recipe":
+            assert "inferred starting values, not measured" in text, f

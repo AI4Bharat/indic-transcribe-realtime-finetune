@@ -273,13 +273,14 @@ def test_default_learning_rate_is_5e_5_and_uncalibrated(make_cfg):
     assert make_cfg(sets=["optim.lr=3e-5"]).optim.lr == pytest.approx(3e-5)          # an explicit value still wins
 
 
-def test_default_full_fine_tune_learning_rate_follows_the_original_training_scripts(make_cfg):
-    """Lead ruling: full fine-tuning in the default tier starts at 5e-5, the rate of the original (full-model) training
-    scripts. Only that cell changes; it stays uncalibrated, and the other tiers and regimes keep their values."""
+def test_full_ft_peak_learning_rate_is_the_release_recipe_and_other_modes_keep_theirs(make_cfg):
+    """Full fine-tune: peak lr 1e-5 in every tier (the training recipe that produced the released model; not a tuned
+    optimum), still uncalibrated. The other modes keep their inferred starting values."""
     lr = lambda regime, recipe="mid": make_cfg(regime=regime, preset="quickstart_80gb", recipe=recipe).optim.lr
-    assert lr("full_ft") == pytest.approx(5e-5) and make_cfg(regime="full_ft", preset="quickstart_80gb").recipe.calibrated is False
+    assert [lr("full_ft", t) for t in ("low", "mid", "high")] == pytest.approx([1e-5] * 3)
+    assert make_cfg(regime="full_ft", preset="quickstart_80gb").recipe.calibrated is False
     assert [lr(r) for r in ("adapter_linear", "decoder_only", "encoder_frozen")] == pytest.approx([5e-5, 1e-5, 7e-6])
-    assert lr("full_ft", "low") == pytest.approx(1e-6) and lr("full_ft", "high") == pytest.approx(1e-5)
+    assert [lr("adapter_linear", t) for t in ("low", "high")] == pytest.approx([1e-4, 2e-5])
 
 
 def test_bucketing_on_a_flat_source_is_deterministic_per_seed(make_cfg):

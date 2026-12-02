@@ -135,6 +135,40 @@ def apply_recipe_defaults(cfg: DictConfig) -> DictConfig:
     return cfg
 
 
+def optimizer_overrides(cfg: DictConfig, d_model: int | None = None) -> dict:
+    """The ``optim`` section handed to NeMo (``setup_optimization``), from the run config.
+
+    ``CosineAnnealing``: ``optim.lr`` is the peak rate, ``min_lr`` is ``optim.sched.min_lr`` when set, else the peak times
+    ``min_lr_ratio``; either is capped at the peak. ``NoamAnnealing`` (NeMo semantics, inverse square root after warmup): NeMo scales the configured
+    rate by ``d_model ** -0.5 * min(step ** -0.5, step * warmup ** -1.5)``, so the largest rate it ever reaches is
+    ``lr * (d_model * warmup) ** -0.5`` at step ``warmup``. Here ``optim.lr`` is that PEAK rate (what a reader means by
+    a learning rate); the rate NeMo is configured with is ``peak * sqrt(d_model * warmup)``. Warmup is
+    ``int(warmup_ratio * max_steps)`` optimizer steps, so Noam needs ``train.max_steps``."""
+    o, sc = cfg.optim, cfg.optim.sched
+    peak = float(o.lr)
+    min_lr = float(sc.min_lr) if sc.get("min_lr") is not None else peak * float(sc.min_lr_ratio)
+    # NeMo refuses a base rate below min_lr, and a Noam floor above the peak would raise the rate after warmup: with an absolute
+    # min_lr, a peak below it (a base-parity run at a near-zero rate, say) gets a floor equal to the peak
+    min_lr = min(min_lr, peak)
+    out = {"name": o.name, "lr": peak, "betas": list(o.betas), "eps": o.eps, "weight_decay": o.weight_decay}
+    if sc.name == "NoamAnnealing":
+        steps = cfg.train.max_steps
+        if not steps or sc.warmup_ratio is None:
+            raise ConfigError("optim.sched.name NoamAnnealing needs train.max_steps (warmup is a share of it); set train.max_steps")
+        if not d_model:
+            raise ConfigError("NoamAnnealing needs the model width d_model (encoder.d_model of the base model)")
+        warmup = int(float(sc.warmup_ratio) * int(steps))
+        if warmup < 1:
+            raise ConfigError(f"optim.sched.warmup_ratio {sc.warmup_ratio} of {steps} steps is under one step")
+        out["lr"] = peak * (int(d_model) * warmup) ** 0.5
+        out["sched"] = {"name": "NoamAnnealing", "d_model": int(d_model), "warmup_steps": warmup, "warmup_ratio": None,
+                        "min_lr": min_lr, "max_steps": int(steps)}
+    else:
+        out["sched"] = {"name": sc.name, "warmup_ratio": sc.warmup_ratio, "warmup_steps": None, "min_lr": min_lr,
+                        "max_steps": cfg.train.max_steps}
+    return out
+
+
 def to_plain(cfg: DictConfig) -> dict:
     return OmegaConf.to_container(cfg, resolve=True, throw_on_missing=False)
 
@@ -249,11 +283,7 @@ def compute_model_overrides(cfg: DictConfig) -> dict:
            "batch_duration": p.batch_duration, "batch_size": p.max_cuts, "shuffle": False, "num_workers": 2}
     ov = {
         "train_ds": train_ds, "validation_ds": val,
-        "optim": {"name": cfg.optim.name, "lr": cfg.optim.lr, "betas": list(cfg.optim.betas), "eps": cfg.optim.eps,
-                  "weight_decay": cfg.optim.weight_decay,
-                  "sched": {"name": cfg.optim.sched.name, "warmup_ratio": cfg.optim.sched.warmup_ratio, "warmup_steps": None,
-                            "min_lr": cfg.optim.lr * cfg.optim.sched.min_lr_ratio,
-                            "max_steps": cfg.train.max_steps}},
+        "optim": optimizer_overrides(cfg),
         "spec_augment": OmegaConf.to_container(cfg.spec_augment),
     }
     user = OmegaConf.to_container(cfg.model_overrides) if cfg.get("model_overrides") else {}

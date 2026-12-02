@@ -62,7 +62,7 @@ def trainer_kwargs(cfg) -> dict:
         devices=t.devices, num_nodes=t.num_nodes, accelerator=t.accelerator, strategy=t.strategy,
         precision=cfg.preset.precision, max_steps=cfg.train.max_steps or -1,
         max_epochs=cfg.train.max_epochs or -1, accumulate_grad_batches=cfg.preset.accum_grad_batches,
-        gradient_clip_val=cfg.optim.grad_clip, val_check_interval=interval,
+        gradient_clip_val=(float(cfg.optim.grad_clip) if cfg.optim.grad_clip else None), val_check_interval=interval,
         check_val_every_n_epoch=None if isinstance(interval, int) and not isinstance(interval, bool) else 1,
         log_every_n_steps=t.log_every_n_steps, enable_checkpointing=False, logger=False,
         use_distributed_sampler=False)
